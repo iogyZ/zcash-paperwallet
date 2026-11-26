@@ -2,7 +2,8 @@ import fs from 'fs';
 import path from 'path';
 import { FONT_FACES, loadFonts } from './fonts';
 
-const source = fs.readFileSync(path.join(__dirname, 'fonts.js'), 'utf8');
+// A Windows checkout may hold the file with CRLF line endings.
+const source = fs.readFileSync(path.join(__dirname, 'fonts.js'), 'utf8').replace(/\r\n/g, '\n');
 
 test('asks for every face the page uses', async () => {
   const asked = [];
