@@ -3,6 +3,8 @@
   "version": "0.1.0",
   "private": true,
   "dependencies": {
+    "@fontsource/jetbrains-mono": "5.3.0",
+    "@fontsource/sora": "5.3.0",
     "@wasm-tool/wasm-pack-plugin": "^1.7.0",
     "cra-template": "1.2.0",
     "qrcode": "^1.5.4",

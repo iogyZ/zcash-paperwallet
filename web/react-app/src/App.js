@@ -4,6 +4,7 @@ import Navbar from "./components/Navbar";
 import Home from "./pages/Home";
 import About from "./pages/About";
 import { loadTemplate } from "./components/template";
+import { loadFonts } from "./design/fonts";
 import initWasm, { generate_wallet_with_salt } from "./wasm/web";
 
 function App() {
@@ -16,6 +17,8 @@ function App() {
     // mode has nothing to draw on without it. If it fails, that mode shows
     // text. (This page does not give that advice yet.)
     loadTemplate().catch(() => {});
+    // The same goes for the typefaces: all of them now, none later.
+    loadFonts();
 
     const loadWasm = async () => {
       try {

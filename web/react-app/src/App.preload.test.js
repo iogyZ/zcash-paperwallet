@@ -17,6 +17,25 @@ jest.mock('./components/template', () => ({
   },
 }));
 
+const mockFontRequests = [];
+
+jest.mock('./design/fonts', () => ({
+  __esModule: true,
+  loadFonts: () => {
+    mockFontRequests.push('requested');
+    return Promise.resolve([]);
+  },
+}));
+
+// A font file fetched later would be a network request after the wallet
+// exists, and would fail for someone who went offline first.
+test('asks for the typefaces when the page opens, before any wallet', async () => {
+  render(<App />);
+
+  expect(await screen.findByText(/move your mouse to gather entropy/i)).toBeInTheDocument();
+  expect(mockFontRequests.length).toBeGreaterThan(0);
+});
+
 // Someone careful switches the network off before generating.
 // The card template has to be in memory by then, so it is asked for when
 // the page opens, not when the first wallet is made.
