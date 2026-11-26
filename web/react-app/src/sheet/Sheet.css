@@ -306,6 +306,10 @@
   letter-spacing: 0.9pt;
   color: var(--gold-paper);
 }
+/* What the paper says if it comes out with the words still hidden. */
+.sheet .print-fail {
+  display: none;
+}
 
 /* ---- panel C, inside: how to use, and the viewing key ---- */
 .sheet .pc {
@@ -422,5 +426,19 @@
     position: static;
     transform: none;
     --paper: #fff;
+  }
+  .sheet .print-fail {
+    display: block;
+    position: absolute;
+    left: 78mm;
+    right: 14mm;
+    top: 36mm;
+    z-index: 4;
+    padding: 5mm 6mm;
+    border: 0.6mm solid #000;
+    background: #fff;
+    font: 600 13pt/1.3 var(--f-ui);
+    color: #000;
+    text-align: center;
   }
 }

@@ -52,6 +52,21 @@ test('with the phrase shown, the 24 words are there in order, numbered', () => {
   expect(screen.getByTestId('sheet-words')).not.toHaveTextContent(WORD_MASK);
 });
 
+// A browser that prints without firing beforeprint would put a sheet of
+// dots on paper. The sheet carries a line for that case, shown on paper only.
+test('while the words are hidden, the sheet holds the warning a failed print would show', () => {
+  draw();
+  const note = screen.getByTestId('sheet-print-failed');
+  expect(note).toHaveTextContent(/print failed/i);
+  expect(note).toHaveTextContent(/do not use this wallet/i);
+  expect(note.closest('.pb')).not.toBeNull();
+});
+
+test('with the words there, the failed print warning is gone', () => {
+  draw({ showPhrase: true });
+  expect(screen.queryByTestId('sheet-print-failed')).toBeNull();
+});
+
 test('the phrase is inside the fold, never on the outside panel', () => {
   const { container } = draw({ showPhrase: true, showViewingKey: true });
   expect(container.querySelector('.pa')).not.toHaveTextContent('abandon');

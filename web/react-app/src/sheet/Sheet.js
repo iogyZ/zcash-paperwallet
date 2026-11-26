@@ -228,6 +228,15 @@ function Sheet({
               </li>
             ))}
           </ol>
+          {/* Some browsers print without telling the page first. The words
+              are then still hidden, and the paper has to say so in plain
+              terms: a sheet of dots must not pass for a wallet. Shown on
+              paper only. */}
+          {!showPhrase && (
+            <p className="print-fail" data-testid="sheet-print-failed">
+              {t("s_print_failed")}
+            </p>
+          )}
         </section>
 
         <div className="fold-line" aria-hidden="true">

@@ -103,5 +103,6 @@
   "s_vk_t": "Mostra saldo e histórico. Não permite gastar.",
   "a_vk": "QR da viewing key",
   "a_vk_hidden": "Viewing key, escondida na tela. Ela sai impressa no papel.",
-  "a_words_hidden": "As 24 palavras, escondidas na tela. Elas saem impressas no papel."
+  "a_words_hidden": "As 24 palavras, escondidas na tela. Elas saem impressas no papel.",
+  "s_print_failed": "A impressão falhou: as 24 palavras não saíram. Não use esta carteira."
 }
