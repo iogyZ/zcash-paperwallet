@@ -40,6 +40,12 @@
     transform: translateY(1px); /* Subtle press effect */
 }
 
+/* The wallets take the width of the page, not of their content, so that a
+   sheet can shrink to fit a narrow screen. */
+.print-area {
+    align-self: stretch;
+}
+
 @media print {
     body * {
         visibility: hidden; /* Hide everything */

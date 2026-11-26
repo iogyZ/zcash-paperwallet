@@ -3,7 +3,6 @@ import { BrowserRouter as Router, Route, Routes } from "react-router-dom";
 import Navbar from "./components/Navbar";
 import Home from "./pages/Home";
 import About from "./pages/About";
-import { loadTemplate } from "./components/template";
 import { loadFonts } from "./design/fonts";
 import initWasm, { generate_wallet_with_salt } from "./wasm/web";
 
@@ -12,12 +11,10 @@ function App() {
   const [loadFailed, setLoadFailed] = React.useState(false);
 
   React.useEffect(() => {
-    // Fetch the card template now, while the page is still loading. Someone
-    // careful switches the network off before generating, and the image
-    // mode has nothing to draw on without it. If it fails, that mode shows
-    // text. (This page does not give that advice yet.)
-    loadTemplate().catch(() => {});
-    // The same goes for the typefaces: all of them now, none later.
+    // Ask for the typefaces now, while the page is still loading. Someone
+    // careful switches the network off before generating, and nothing may
+    // be fetched after that. The sheet itself is drawn from what the page
+    // already holds: it needs no image.
     loadFonts();
 
     const loadWasm = async () => {

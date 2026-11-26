@@ -9,7 +9,10 @@
 
 .sheet-frame {
   position: relative;
-  width: min(100%, 210mm);
+  /* A length, not a percentage: inside a container that shrinks to its
+     content, 100% of nothing is nothing and the sheet would vanish. */
+  width: 210mm;
+  max-width: 100%;
   aspect-ratio: 210 / 297;
   margin: 0 auto 24px;
   overflow: hidden;

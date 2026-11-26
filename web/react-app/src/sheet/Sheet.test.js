@@ -1,3 +1,7 @@
+// These tests are about where things are on the sheet: which panel holds the
+// words, which holds the viewing key, what a QR path encodes. That is the
+// structure of the markup, which Testing Library queries leave out on purpose.
+/* eslint-disable testing-library/no-node-access, testing-library/no-container */
 import { render, screen, within } from '@testing-library/react';
 import Sheet, { WORD_COUNT, WORD_MASK } from './Sheet';
 import { fitFontSize } from './FoldFigure';
@@ -99,6 +103,18 @@ test('showing the phrase does not show the viewing key, and the other way round'
   const key = qrCode(FAKE_WALLET.ufvk, 'L').d;
   expect(draw({ showPhrase: true }).container.innerHTML).not.toContain(key);
   expect(draw({ showViewingKey: true }).container.innerHTML).not.toContain('abandon');
+});
+
+// The phrase only exists as words on paper. A QR of it could be photographed
+// from across a room and read by any phone.
+test('the sheet never encodes the recovery phrase as a QR code', () => {
+  const { container } = draw({ showPhrase: true, showViewingKey: true });
+
+  const codes = [...container.querySelectorAll('svg[shape-rendering="crispEdges"] path')].map((node) =>
+    node.getAttribute('d')
+  );
+  expect(codes).toEqual([qrCode(FAKE_WALLET.address, 'M').d, qrCode(FAKE_WALLET.ufvk, 'L').d]);
+  for (const level of ['L', 'M', 'Q', 'H']) expect(codes).not.toContain(qrCode(FAKE_WALLET.seed, level).d);
 });
 
 test('a phrase with a word missing leaves that place empty instead of hiding the gap', () => {

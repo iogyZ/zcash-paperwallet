@@ -1,7 +1,8 @@
 import React, { useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import WalletCard from "../components/WalletCard";
-import WalletCardImg from "../components/WalletCardImg";
+import Sheet from "../sheet/Sheet";
+import { languageFromEnvironment } from "../i18n";
 import EntropyCollector from "../components/EntropyCollector";
 import "./styles.css";
 
@@ -9,6 +10,8 @@ function Home({ wasm }) {
   const [wallets, setWallets] = useState([]);
   const [userEntropy, setUserEntropy] = useState([]);
   const [textOnly, setTextOnly] = useState(false);
+  // The language of the sheet: ?lang= or the browser's. It is not stored.
+  const [language] = useState(() => languageFromEnvironment());
   // The recovery phrase stays off the screen. It is rendered in two cases
   // only: during a print job, or after the user asks to see it.
   const [seedVisible, setSeedVisible] = useState(false);
@@ -115,7 +118,14 @@ const handleEntropyCollected = (entropy) => {
                   <div className="pagebreak"></div>
                 </>
               ) : (
-                <WalletCardImg wallet={wallet} showSeed={showSeed} />
+                // The viewing key shows balance and history. Its QR is drawn for the
+                // print job only, never because the phrase was asked for on screen.
+                <Sheet
+                  wallet={wallet}
+                  language={language}
+                  showPhrase={showSeed}
+                  showViewingKey={printing}
+                />
               )}
             </React.Fragment>
           ))}

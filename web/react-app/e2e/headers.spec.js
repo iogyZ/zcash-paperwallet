@@ -103,10 +103,14 @@ test('the whole flow runs under the policy without a single violation', async ({
   await recordViolations(page);
 
   await generateWallet(page);
-  await page.waitForFunction(() => {
-    const canvas = document.querySelector('.paper-wallet-img canvas');
-    return canvas && canvas.width > 1000;
-  });
+  await expect(page.locator('.sheet')).toBeVisible();
+  await page.waitForFunction(
+    () => document.querySelector('.sheet-frame').style.getPropertyValue('--sheet-scale') !== ''
+  );
+  // A print job: the words and the viewing key go in and come out.
+  await page.evaluate(() => window.dispatchEvent(new Event('beforeprint')));
+  await expect(page.locator('.sheet .words .w-real').first()).toBeVisible();
+  await page.evaluate(() => window.dispatchEvent(new Event('afterprint')));
   await page.getByRole('button', { name: 'Show recovery phrase' }).click();
   await page.getByLabel('Text only').check();
   await expect(page.locator('.wallet-card canvas').first()).toBeVisible();

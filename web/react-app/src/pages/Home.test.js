@@ -22,19 +22,6 @@ jest.mock('../components/EntropyCollector', () => {
   };
 });
 
-// The image card draws on a canvas, which jsdom does not implement.
-jest.mock('../components/WalletCardImg', () => {
-  const React = require('react');
-  return {
-    __esModule: true,
-    default: ({ showSeed }) =>
-      React.createElement('div', {
-        'data-testid': 'wallet-img',
-        'data-show-seed': String(Boolean(showSeed)),
-      }),
-  };
-});
-
 function fakeWasm() {
   return { generate_wallet_with_salt: jest.fn(() => FAKE_WALLET) };
 }
@@ -42,7 +29,7 @@ function fakeWasm() {
 async function generateFirstWallet(wasm) {
   render(<Home wasm={wasm} />);
   await userEvent.click(screen.getByText('finish collecting'));
-  await screen.findByTestId('wallet-img');
+  await screen.findByTestId('sheet-words');
 }
 
 test('feeds the collected pointer entropy to every wallet, the first included', async () => {
@@ -97,18 +84,76 @@ test('text mode puts the phrase on the page only for the print job', async () =>
   expect(pageText()).not.toContain(FAKE_WALLET.seed);
 });
 
-test('image mode hides the phrase the same way', async () => {
+// The words the sheet holds right now, in order. Empty while hidden.
+const wordsOnSheet = () =>
+  // eslint-disable-next-line testing-library/no-node-access
+  Array.from(screen.getByTestId('sheet-words').querySelectorAll('.w-real')).map((node) => node.textContent);
+
+const viewingKeyOnSheet = () => screen.queryByRole('img', { name: 'QR code of the viewing key' }) !== null;
+
+test('the sheet hides the phrase the same way', async () => {
   await generateFirstWallet(fakeWasm());
-  const card = screen.getByTestId('wallet-img');
-  expect(card).toHaveAttribute('data-show-seed', 'false');
+  expect(wordsOnSheet()).toEqual([]);
+  expect(pageText()).not.toContain('abandon');
 
   fireEvent(window, new Event('beforeprint'));
-  expect(card).toHaveAttribute('data-show-seed', 'true');
+  expect(wordsOnSheet()).toEqual(FAKE_WALLET.seed.split(' '));
   fireEvent(window, new Event('afterprint'));
-  expect(card).toHaveAttribute('data-show-seed', 'false');
+  expect(wordsOnSheet()).toEqual([]);
 
   await userEvent.click(screen.getByText('Show recovery phrase'));
-  expect(card).toHaveAttribute('data-show-seed', 'true');
+  expect(wordsOnSheet()).toEqual(FAKE_WALLET.seed.split(' '));
+  await userEvent.click(screen.getByText('Hide recovery phrase'));
+  expect(pageText()).not.toContain('abandon');
+});
+
+// The viewing key shows balance and history: on paper, inside the fold,
+// and never on the screen.
+test('the viewing key is drawn for the print job only', async () => {
+  await generateFirstWallet(fakeWasm());
+  expect(viewingKeyOnSheet()).toBe(false);
+
+  await userEvent.click(screen.getByText('Show recovery phrase'));
+  expect(viewingKeyOnSheet()).toBe(false);
+  await userEvent.click(screen.getByText('Hide recovery phrase'));
+
+  fireEvent(window, new Event('beforeprint'));
+  expect(viewingKeyOnSheet()).toBe(true);
+  fireEvent(window, new Event('afterprint'));
+  expect(viewingKeyOnSheet()).toBe(false);
+});
+
+test('the Print button draws the viewing key for the job and takes it away when none starts', async () => {
+  const realPrint = window.print;
+  let keyAtPrint = false;
+  window.print = () => { keyAtPrint = viewingKeyOnSheet(); };
+  try {
+    await generateFirstWallet(fakeWasm());
+    await userEvent.click(screen.getByText('Print'));
+    expect(keyAtPrint).toBe(true);
+    expect(viewingKeyOnSheet()).toBe(false);
+    expect(wordsOnSheet()).toEqual([]);
+  } finally {
+    window.print = realPrint;
+  }
+});
+
+test('the viewing key is never on the page as text', async () => {
+  await generateFirstWallet(fakeWasm());
+  fireEvent(window, new Event('beforeprint'));
+  expect(pageText()).not.toContain(FAKE_WALLET.ufvk);
+  fireEvent(window, new Event('afterprint'));
+});
+
+test('the sheet is in the language the address asks for', async () => {
+  window.history.pushState({}, '', '/?lang=pt-BR');
+  try {
+    await generateFirstWallet(fakeWasm());
+    expect(screen.getByRole('article')).toHaveAttribute('lang', 'pt-BR');
+    expect(pageText()).toContain('Frase de recuperação');
+  } finally {
+    window.history.pushState({}, '', '/');
+  }
 });
 
 test('adding a wallet hides the recovery phrase again', async () => {
