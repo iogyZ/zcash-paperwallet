@@ -1,0 +1,426 @@
+/* The printed sheet: one A4 page that folds in three.
+   Measures are in millimetres and points because the paper is the real
+   thing; on screen the whole sheet is scaled down to fit (see .sheet-frame).
+
+   Panel A ends up outside and can be shown: the address. Panels B and C
+   face each other inside the fold: the recovery phrase and the viewing key.
+
+   Every rule is under .sheet so nothing leaks to or from the rest of the page. */
+
+.sheet-frame {
+  position: relative;
+  width: min(100%, 210mm);
+  aspect-ratio: 210 / 297;
+  margin: 0 auto 24px;
+  overflow: hidden;
+  border-radius: 2px;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.22);
+}
+.sheet-frame .sheet {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: top left;
+  transform: scale(var(--sheet-scale, 1));
+}
+
+.sheet,
+.sheet * {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+.sheet {
+  width: 210mm;
+  height: 297mm;
+  position: relative;
+  overflow: hidden;
+  color: var(--ink);
+  font-family: var(--f-ui);
+  text-align: left;
+  -webkit-font-smoothing: antialiased;
+}
+/* black and white printing: no colour is left for the printer to guess */
+.sheet.mono-ink {
+  --g-line: #000;
+  --gold-paper: #000;
+  --fold: #8C8C8C;
+  --rule: #CFCFCF;
+}
+
+.sheet .panel {
+  position: relative;
+  height: 99mm;
+  background: var(--paper);
+  overflow: hidden;
+}
+.sheet .panel svg.g {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.sheet .panel svg.g path {
+  fill: none;
+  stroke: var(--g-line);
+}
+
+.sheet .fold-line {
+  position: relative;
+  height: 0;
+  z-index: 3;
+}
+.sheet .fold-line::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -0.15mm;
+  border-top: 0.3mm dashed var(--fold);
+}
+.sheet .fold-line span {
+  position: absolute;
+  left: 12mm;
+  top: -1.8mm;
+  background: var(--paper);
+  padding: 0 1.6mm;
+  font: 400 7pt/1 var(--f-ui);
+  color: var(--ink-2);
+}
+
+.sheet .micro {
+  position: absolute;
+  left: 12mm;
+  right: 12mm;
+  bottom: 6.4mm;
+  white-space: nowrap;
+  overflow: hidden;
+  font: 500 4.6pt/1 var(--f-mono);
+  letter-spacing: 0.35pt;
+  color: var(--gold-paper);
+  opacity: 0.85;
+}
+.sheet .p-title {
+  font: 600 17pt/1.1 var(--f-ui);
+  letter-spacing: -0.015em;
+  color: var(--ink);
+}
+.sheet .p-text {
+  font: 400 9.4pt/1.42 var(--f-ui);
+  color: var(--ink-2);
+}
+.sheet .p-cap {
+  font: 600 7.6pt/1.2 var(--f-ui);
+  color: var(--ink-2);
+}
+.sheet .field {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: end;
+  gap: 2mm;
+  font: 400 7.6pt/1 var(--f-ui);
+  color: var(--ink-2);
+}
+.sheet .field i {
+  display: block;
+  border-bottom: 0.25mm solid var(--ink);
+  height: 5mm;
+}
+
+/* ---- panel A, outside: receive ---- */
+.sheet .pa {
+  display: grid;
+  grid-template-columns: 62mm minmax(0, 1fr) 38mm;
+  grid-template-rows: auto minmax(0, 1fr);
+  column-gap: 7mm;
+  row-gap: 1mm;
+  padding: 11.4mm 12mm 9mm;
+}
+.sheet .p-head {
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 4mm;
+  font: 600 8pt/1 var(--f-ui);
+  color: var(--ink);
+}
+.sheet .p-head .mono {
+  font: 500 6.6pt/1.3 var(--f-mono);
+  color: var(--ink-2);
+  max-width: 58mm;
+  text-align: end;
+}
+.sheet .seal {
+  position: relative;
+  width: 62mm;
+  height: 62mm;
+  align-self: center;
+}
+.sheet .seal .rosette {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.sheet .seal .rosette path {
+  fill: none;
+  stroke: var(--g-line);
+}
+.sheet .seal .rosette circle {
+  fill: var(--g-line);
+}
+.sheet .seal .zcash-mark {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 14.4mm;
+  height: 14.4mm;
+  margin: -7.2mm 0 0 -7.2mm;
+  display: block;
+  color: #F4B728;
+}
+.sheet.mono-ink .seal .zcash-mark {
+  color: #000;
+}
+.sheet .pa .copy {
+  align-self: center;
+  display: grid;
+  gap: 2.4mm;
+  min-width: 0;
+}
+/* A real unified address has 213 characters: 27 groups, seven lines. */
+.sheet .addr {
+  margin-top: 1mm;
+  display: grid;
+  grid-template-columns: repeat(4, max-content);
+  gap: 1mm 3mm;
+  font: 500 8.8pt/1.2 var(--f-mono);
+  color: var(--ink);
+}
+.sheet .pa .field {
+  margin-top: 2.4mm;
+}
+.sheet .pa .qr {
+  align-self: center;
+  display: grid;
+  gap: 2mm;
+  justify-items: center;
+}
+.sheet .pa .qr svg {
+  display: block;
+  width: 38mm;
+  height: 38mm;
+}
+.sheet .pa .qr figcaption {
+  font: 400 7.4pt/1.3 var(--f-ui);
+  color: var(--ink-2);
+  text-align: center;
+}
+.sheet .tab {
+  position: absolute;
+  top: 41mm;
+  width: 3.6mm;
+  height: 21mm;
+  border: 0.3mm dashed var(--ink-2);
+  display: grid;
+  place-items: center;
+  font: 400 6.2pt/1 var(--f-ui);
+  color: var(--ink-2);
+}
+.sheet .tab-l {
+  left: 6.4mm;
+}
+.sheet .tab-r {
+  right: 6.4mm;
+}
+.sheet .tab b {
+  font-weight: 500;
+  writing-mode: vertical-rl;
+}
+
+/* ---- panel B, inside: the secret ---- */
+.sheet .pb {
+  display: grid;
+  grid-template-columns: 54mm minmax(0, 1fr);
+  column-gap: 9mm;
+  padding: 12mm 12mm 10mm;
+  align-items: start;
+}
+.sheet .pb .left {
+  display: grid;
+  gap: 3mm;
+  min-width: 0;
+}
+.sheet .pb .left > *,
+.sheet .pa .copy > *,
+.sheet .pc .cols > *,
+.sheet .howto figure > * {
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+.sheet .bday {
+  margin-top: 3mm;
+  border-top: 0.25mm solid var(--ink);
+  padding-top: 3mm;
+  display: grid;
+  gap: 1.2mm;
+}
+.sheet .bday b {
+  font: 500 17pt/1.1 var(--f-mono);
+  letter-spacing: 0.3pt;
+  font-variant-numeric: tabular-nums;
+}
+.sheet .words {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-rows: repeat(6, 11.6mm);
+  grid-auto-flow: column;
+  border-top: 0.25mm solid var(--ink);
+}
+.sheet .words li {
+  display: flex;
+  align-items: center;
+  gap: 2mm;
+  padding-inline: 1.5mm;
+  border-bottom: 0.2mm solid var(--rule);
+}
+.sheet .words li:nth-child(6n) {
+  border-bottom: 0.25mm solid var(--ink);
+}
+.sheet .words .i {
+  flex: none;
+  width: 4.6mm;
+  font: 500 7.2pt/1 var(--f-mono);
+  color: var(--gold-paper);
+  font-variant-numeric: tabular-nums;
+}
+.sheet .words .w-real {
+  font: 600 12pt/1 var(--f-ui);
+  color: var(--ink);
+}
+.sheet .words .w-mask {
+  font: 600 9pt/1 var(--f-ui);
+  letter-spacing: 0.9pt;
+  color: var(--gold-paper);
+}
+
+/* ---- panel C, inside: how to use, and the viewing key ---- */
+.sheet .pc {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 42mm;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  column-gap: 8mm;
+  row-gap: 5mm;
+  padding: 11mm 12mm 17mm;
+}
+.sheet .pc .micro {
+  bottom: 11.6mm;
+}
+.sheet .pc h4 {
+  margin: 0 0 1.6mm;
+  font: 600 11pt/1.2 var(--f-ui);
+  color: var(--ink);
+}
+.sheet .pc .cols {
+  grid-column: 1;
+  grid-row: 1;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8mm;
+}
+.sheet .howto {
+  grid-column: 1;
+  grid-row: 2;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 5mm;
+  align-items: end;
+}
+.sheet .howto figure {
+  display: grid;
+  gap: 1.6mm;
+}
+.sheet .howto svg {
+  display: block;
+  height: 21mm;
+  width: auto;
+  max-width: 100%;
+  color: var(--ink);
+  overflow: visible;
+}
+.sheet .howto figcaption {
+  font: 400 8pt/1.32 var(--f-ui);
+  color: var(--ink-2);
+}
+.sheet .howto .f-secret {
+  stroke: var(--gold-paper);
+}
+/* The viewing key shows balance and history. It lives on the inside panel
+   and never on panel A, which is what a stranger sees. */
+.sheet .pc .vk {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  display: grid;
+  align-content: start;
+  gap: 1.6mm;
+  min-width: 0;
+}
+.sheet .pc .vk h4 {
+  margin: 0;
+}
+.sheet .pc .vk .p-text {
+  font-size: 8pt;
+  line-height: 1.35;
+  overflow-wrap: break-word;
+}
+.sheet .vk-qr svg {
+  display: block;
+  width: 38mm;
+  height: 38mm;
+}
+.sheet .vk-mask {
+  color: var(--gold-paper);
+}
+.sheet .pc .foot {
+  grid-column: 1 / -1;
+  grid-row: 3;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 6mm;
+  border-top: 0.25mm solid var(--ink);
+  padding-top: 3mm;
+  font: 500 7.2pt/1 var(--f-mono);
+  color: var(--ink);
+}
+.sheet .pc .foot .field {
+  width: 72mm;
+}
+
+/* ---- on paper: one sheet, one page, edge to edge ---- */
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 0;
+  }
+  .sheet-frame {
+    width: 210mm;
+    height: 297mm;
+    aspect-ratio: auto;
+    margin: 0;
+    border-radius: 0;
+    box-shadow: none;
+    break-inside: avoid;
+  }
+  .sheet-frame + .sheet-frame {
+    break-before: page;
+  }
+  .sheet-frame .sheet {
+    position: static;
+    transform: none;
+    --paper: #fff;
+  }
+}

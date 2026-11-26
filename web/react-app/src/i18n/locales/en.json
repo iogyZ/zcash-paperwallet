@@ -88,17 +88,20 @@
   "micro": "PRIVACY IS NORMAL",
   "fig_addr": "address",
   "fig_phrase": "phrase",
-  "a_sheet": "Paper wallet with sample data",
+  "a_sheet": "Paper wallet, the sheet to print",
   "a_pa": "Outside panel: receive",
   "a_pb": "Inside panel: recovery phrase",
   "a_pc": "Inside panel: how to use",
   "a_howto": "How to fold",
-  "a_qr": "QR of the sample address",
+  "a_qr": "QR code of the address",
   "a_fold_anim": "Animation: the middle panel folds back, then the last one folds over the phrase",
   "a_fold": "Fold step {0}, side view",
   "a_fold3": "Step 3: the folded paper from the front, tape on both sides, signature over the tape",
   "tr_note": "This translation has not been reviewed by a native speaker yet. If something reads wrong, use the English version.",
   "another": "Make another wallet",
   "another_note": "Seal this one first. The next one starts from zero, with new words.",
-  "s_vk_t": "Shows balance and history. Cannot spend."
+  "s_vk_t": "Shows balance and history. Cannot spend.",
+  "a_vk": "QR code of the viewing key",
+  "a_vk_hidden": "Viewing key, hidden on screen. It is printed on the paper.",
+  "a_words_hidden": "The 24 words, hidden on screen. They are printed on the paper."
 }

@@ -88,17 +88,20 @@
   "micro": "PRIVACIDADE É NORMAL",
   "fig_addr": "endereço",
   "fig_phrase": "frase",
-  "a_sheet": "Paper wallet com dados de exemplo",
+  "a_sheet": "Paper wallet, a folha para imprimir",
   "a_pa": "Painel de fora: receber",
   "a_pb": "Painel de dentro: frase de recuperação",
   "a_pc": "Painel de dentro: como usar",
   "a_howto": "Como dobrar",
-  "a_qr": "QR do endereço de exemplo",
+  "a_qr": "QR do endereço",
   "a_fold_anim": "Animação: o painel do meio vai para trás e o último dobra sobre a frase",
   "a_fold": "Passo {0} da dobra, visto de perfil",
   "a_fold3": "Passo 3: o papel dobrado, de frente, com fita nas duas laterais e assinatura sobre a fita",
   "tr_note": "Esta tradução ainda não foi revisada por um falante nativo. Se algo soar estranho, use a versão em inglês.",
   "another": "Fazer outra carteira",
   "another_note": "Lacre esta primeiro. A próxima começa do zero, com palavras novas.",
-  "s_vk_t": "Mostra saldo e histórico. Não permite gastar."
+  "s_vk_t": "Mostra saldo e histórico. Não permite gastar.",
+  "a_vk": "QR da viewing key",
+  "a_vk_hidden": "Viewing key, escondida na tela. Ela sai impressa no papel.",
+  "a_words_hidden": "As 24 palavras, escondidas na tela. Elas saem impressas no papel."
 }
