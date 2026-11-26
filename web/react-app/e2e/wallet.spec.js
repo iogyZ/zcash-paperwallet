@@ -1,6 +1,5 @@
 const { test, expect } = require('@playwright/test');
-
-const ORIGIN = 'http://127.0.0.1:4173';
+const { ORIGIN } = require('./origin');
 
 // Moves the pointer until the entropy collector is satisfied and the first
 // wallet is on the page.
