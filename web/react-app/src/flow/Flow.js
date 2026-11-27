@@ -232,25 +232,28 @@ function Flow({ wasm }) {
 
   // A browser that never reports the end of a print job would leave the
   // words in the sheet. They are not painted on the screen meanwhile (see
-  // Sheet.css), and these take them out of the page: the print style no
-  // longer applying, or the first key or pointer press, since the page gets
-  // no input while a print dialog is open.
+  // Sheet.css). The first key or pointer press takes them out of the page:
+  // the page gets no input while a print dialog is open, so a press means
+  // the dialog is gone.
+  //
+  // Nothing else ends a job. Ending it early prints a sheet without its
+  // words: a browser drops the print style after each preview, with the
+  // dialog still open, and draws the next preview from the page as it is.
   useEffect(() => {
     if (!printing) return undefined;
     const end = () => setPrinting(false);
-    const printMedia = typeof window.matchMedia === "function" ? window.matchMedia("print") : null;
-    const onMedia = (event) => {
-      if (!event.matches) end();
+    // Ctrl+P held down repeats the key while the dialog opens.
+    const onKey = (event) => {
+      const modifier = ["Control", "Meta", "Alt", "Shift"].includes(event.key);
+      if (event.repeat || event.ctrlKey || event.metaKey || event.altKey || modifier) return;
+      end();
     };
-    const watchesMedia = Boolean(printMedia && typeof printMedia.addEventListener === "function");
-    if (watchesMedia) printMedia.addEventListener("change", onMedia);
     window.addEventListener("pointerdown", end, true);
-    window.addEventListener("keydown", end, true);
+    window.addEventListener("keydown", onKey, true);
     window.addEventListener("pagehide", end);
     return () => {
-      if (watchesMedia) printMedia.removeEventListener("change", onMedia);
       window.removeEventListener("pointerdown", end, true);
-      window.removeEventListener("keydown", end, true);
+      window.removeEventListener("keydown", onKey, true);
       window.removeEventListener("pagehide", end);
     };
   }, [printing]);

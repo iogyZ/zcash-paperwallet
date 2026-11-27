@@ -178,8 +178,13 @@ test('during a print job the words and the viewing key are in the page but not p
   for (const index of [0, 11, 23]) await expect(words.nth(index)).toBeVisible();
   await expect(key).toBeVisible();
 
-  // No afterprint here: the print style no longer applying ends the job.
+  // The print style going away is not the end of the job: a browser drops
+  // it after each preview, with the dialog still open.
   await page.emulateMedia({ media: null });
+  await expect(words).toHaveCount(24);
+  await expect(key).toHaveCount(1);
+
+  await page.evaluate(() => window.dispatchEvent(new Event('afterprint')));
   await expect(words).toHaveCount(0);
   await expect(key).toHaveCount(0);
 });

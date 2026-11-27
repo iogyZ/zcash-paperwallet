@@ -308,31 +308,34 @@ describe('the print step', () => {
     expect(wordsOnSheet()).toEqual([]);
   });
 
-  test('such a job is also ended when the print style stops applying', async () => {
+  test('while a job is open, nothing but its end or a real press takes the words out', async () => {
     const realMatchMedia = window.matchMedia;
-    const listeners = new Set();
-    window.matchMedia = jest.fn((query) => ({
-      matches: false,
-      media: query,
-      addEventListener: (type, listener) => {
-        if (query === 'print' && type === 'change') listeners.add(listener);
-      },
-      removeEventListener: (type, listener) => listeners.delete(listener),
-    }));
+    const asked = [];
+    window.matchMedia = jest.fn((query) => {
+      asked.push(query);
+      return { matches: false, media: query, addEventListener: () => {}, removeEventListener: () => {} };
+    });
     try {
       await toPrint();
       fireEvent(window, new Event('beforeprint'));
       expect(wordsOnSheet()).toEqual(WORDS);
-      expect(listeners.size).toBe(1);
 
-      // The print style coming on is not the end of the job.
-      act(() => [...listeners].forEach((listener) => listener({ matches: true })));
+      // Ctrl+P held down repeats the key; a modifier alone is not a press.
+      fireEvent.keyDown(document.body, { key: 'p', ctrlKey: true });
+      fireEvent.keyDown(document.body, { key: 'p', metaKey: true });
+      fireEvent.keyDown(document.body, { key: 'p', repeat: true });
+      fireEvent.keyDown(document.body, { key: 'Control' });
+      fireEvent.mouseMove(document.body, { clientX: 5, clientY: 5 });
+      fireEvent(window, new Event('focus'));
+      fireEvent(window, new Event('blur'));
       expect(wordsOnSheet()).toEqual(WORDS);
+      expect(viewingKeyOnSheet()).toBe(true);
+      // The print style is not watched: a browser drops it between previews.
+      expect(asked).not.toContain('print');
 
-      act(() => [...listeners].forEach((listener) => listener({ matches: false })));
+      fireEvent(window, new Event('afterprint'));
       expect(wordsOnSheet()).toEqual([]);
       expect(viewingKeyOnSheet()).toBe(false);
-      expect(listeners.size).toBe(0);
     } finally {
       window.matchMedia = realMatchMedia;
     }
