@@ -37,6 +37,43 @@ test('every listed language has a file, and every file is listed', () => {
   for (const { code } of LANGUAGES) expect(isLanguage(code)).toBe(true);
 });
 
+// The page's own source, tests and generated files left out.
+const pageSource = () => {
+  const files = [];
+  const walk = (folder) => {
+    for (const entry of fs.readdirSync(folder, { withFileTypes: true })) {
+      const full = path.join(folder, entry.name);
+      if (entry.isDirectory()) {
+        if (!['wasm', 'locales', 'test-utils'].includes(entry.name)) walk(full);
+      } else if (/\.js$/.test(entry.name) && !/\.test\.js$/.test(entry.name)) {
+        files.push(fs.readFileSync(full, 'utf8'));
+      }
+    }
+  };
+  walk(path.join(__dirname, '..'));
+  return files.join('\n');
+};
+
+// A text nobody reads is still a text someone has to translate and review.
+test('every text is used by the page', () => {
+  const source = pageSource();
+  const unused = keys.filter((key) => !new RegExp(`["'\`]${key}["'\`]`).test(source));
+  expect(unused).toEqual([]);
+});
+
+// A wallet kept as a file is not a paper wallet: the file stays on the disk,
+// in the downloads folder and in whatever backs them up.
+test('the texts send people to paper, never to a file', () => {
+  const all = keys.map((key) => en[key]).join(' ');
+  expect(en.pdf).toMatch(/not .Save as PDF./);
+  expect(en.hand).toMatch(/copy by hand/i);
+  expect(en.hand_warn).toMatch(/no photos or screenshots/i);
+  expect(en.s_print_failed).toMatch(/do not use this wallet/i);
+  for (const advice of [/right-click/i, /save (it|the wallet|this page)/i, /download/i]) {
+    expect([String(advice), advice.test(all)]).toEqual([String(advice), false]);
+  }
+});
+
 describe.each(LANGUAGES.map((language) => language.code))('%s', (code) => {
   const texts = readLocale(code);
 
