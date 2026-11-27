@@ -8,9 +8,10 @@ import React from "react";
 const LABEL = { fontFamily: "Sora, sans-serif", fontSize: 5.4, fill: "currentColor", stroke: "none" };
 
 // A label beside the drawing has `room` units. A word too wide for it is
-// set smaller instead of running out of the figure.
+// set smaller instead of running out of the figure. A letter of the label
+// typeface takes about 3.1 units at the base size.
 export function fitFontSize(text, room, base = 5.4) {
-  const width = [...String(text)].reduce((sum, ch) => sum + (ch.codePointAt(0) > 0x2e7f ? base : 3.1), 0);
+  const width = [...String(text)].length * 3.1;
   return width > room ? Number(((base * room) / width).toFixed(2)) : base;
 }
 

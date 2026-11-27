@@ -187,8 +187,9 @@ test('a wide label beside a fold figure is set smaller, a normal one is not', ()
   expect(fitFontSize('frase', 18)).toBe(5.4);
   // "phrase" is a hair over the room and loses three percent, no more.
   expect(fitFontSize('phrase', 18)).toBeGreaterThan(5.2);
-  expect(fitFontSize('フレーズ', 18)).toBeLessThan(5.4);
-  expect(fitFontSize('フレーズ', 18) * 4).toBeLessThanOrEqual(18.01);
+  // A long word is shrunk until it fits the room, and no further.
+  expect(fitFontSize('recuperação', 18)).toBeLessThan(5.4);
+  expect(fitFontSize('recuperação', 18) * (11 * 3.1) / 5.4).toBeCloseTo(18, 1);
 });
 
 test("no inline style, which the site's security policy would drop", () => {

@@ -325,7 +325,8 @@ describe('the print step', () => {
       fireEvent.keyDown(document.body, { key: 'p', ctrlKey: true });
       fireEvent.keyDown(document.body, { key: 'p', metaKey: true });
       fireEvent.keyDown(document.body, { key: 'p', repeat: true });
-      fireEvent.keyDown(document.body, { key: 'Control' });
+      fireEvent.keyDown(document.body, { key: 'f', altKey: true });
+      for (const key of ['Control', 'Meta', 'Alt', 'Shift']) fireEvent.keyDown(document.body, { key });
       fireEvent.mouseMove(document.body, { clientX: 5, clientY: 5 });
       fireEvent(window, new Event('focus'));
       fireEvent(window, new Event('blur'));
@@ -340,6 +341,16 @@ describe('the print step', () => {
     } finally {
       window.matchMedia = realMatchMedia;
     }
+  });
+
+  test('leaving the page ends a job that is still open', async () => {
+    await toPrint();
+    fireEvent(window, new Event('beforeprint'));
+    expect(wordsOnSheet()).toEqual(WORDS);
+
+    fireEvent(window, new Event('pagehide'));
+    expect(wordsOnSheet()).toEqual([]);
+    expect(viewingKeyOnSheet()).toBe(false);
   });
 
   test('after Print the page asks for three words', async () => {
