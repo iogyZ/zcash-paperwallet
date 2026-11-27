@@ -36,7 +36,7 @@ export function pickPositions(count = 3, total = 24, index = secureIndex) {
 export const normalizeWord = (text) =>
   String(text == null ? "" : text)
     .normalize("NFD")
-    .replace(/[̀-ͯ]/g, "")
+    .replace(/[\u0300-\u036f]/g, "")
     .trim()
     .toLowerCase();
 

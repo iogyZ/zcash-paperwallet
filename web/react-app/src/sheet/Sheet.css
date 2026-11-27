@@ -5,7 +5,8 @@
    Panel A ends up outside and can be shown: the address. Panels B and C
    face each other inside the fold: the recovery phrase and the viewing key.
 
-   Every rule is under .sheet so nothing leaks to or from the rest of the page. */
+   Every rule is under .sheet or .sheet-frame, so nothing leaks to or from
+   the rest of the page; the one exception is the page size for printing. */
 
 .sheet-frame {
   position: relative;

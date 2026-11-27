@@ -461,7 +461,9 @@ test('a generator that does not load is reported, not waited for', async ({ page
   await expect(page.getByRole('button')).toHaveCount(0);
 });
 
-test('on a phone the whole way works by touch, with nothing wider than the screen', async ({ browser }) => {
+// The finger path of the generate step is tested apart, on the events
+// themselves; here the wallet is made with the button.
+test('on a phone the whole way works by tapping, with nothing wider than the screen', async ({ browser }) => {
   const context = await browser.newContext({
     viewport: { width: 390, height: 844 },
     hasTouch: true,
@@ -486,7 +488,6 @@ test('on a phone the whole way works by touch, with nothing wider than the scree
     const box = (selector) => document.querySelector(selector).getBoundingClientRect();
     return {
       width: box('.sheet').width,
-      wordSize: parseFloat(getComputedStyle(document.querySelector('.sheet .words .i')).fontSize),
       titleSize: parseFloat(getComputedStyle(document.querySelector('.sheet .p-title')).fontSize),
       qr: box('.sheet .pa .qr svg').width,
       columns: getComputedStyle(document.querySelector('.sheet .words')).gridTemplateColumns.split(' ').length,

@@ -20,7 +20,7 @@ const holes = (text) => (text.match(/\{\d\}/g) || []).sort().join('');
 
 // Names that stay as they are in every language.
 const KEEP = [
-  'Paper Wallet', 'Zcash', 'ZEC', 'ZKP', 'QR', 'BIP-39', 'PDF',
+  'Paper Wallet', 'Zcash', 'ZEC', 'QR', 'BIP-39', 'PDF',
   'Zodl', 'Zingo', 'YWallet', 'Zkool', 'Unified address', 'birthday height',
 ];
 

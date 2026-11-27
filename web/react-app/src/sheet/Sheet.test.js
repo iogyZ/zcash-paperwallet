@@ -29,6 +29,10 @@ test('shows the whole address in groups of eight, and its QR', () => {
 test('shows the birthday height with the digits of the wallet', () => {
   draw();
   expect(screen.getByTestId('sheet-birthday')).toHaveTextContent('3 570 000');
+  // And says what the number is for.
+  expect(screen.getByTestId('sheet-birthday').parentElement).toHaveTextContent(
+    'The wallet syncs from this block.'
+  );
 });
 
 test('the recovery phrase is nowhere in the page until it is asked for', () => {
