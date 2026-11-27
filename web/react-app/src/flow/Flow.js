@@ -1,7 +1,8 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import Sheet from "../sheet/Sheet";
-import { rosette, splitPhrase } from "../sheet/geometry";
+import { rosette } from "../sheet/geometry";
+import { splitPhrase } from "../sheet/phrase";
 import { LANGUAGES, isLanguage, languageFromEnvironment, languageInfo, translate } from "../i18n";
 import { ZCASH_MARK_FILL_RULE, ZCASH_MARK_PATH, ZCASH_MARK_VIEWBOX } from "../design/brand/zcashMark";
 import lockup from "../design/brand/paper-wallet-lockup.svg";

@@ -10,7 +10,6 @@ import {
   polarPath,
   qrCode,
   rosette,
-  splitPhrase,
   waveBand,
 } from './geometry';
 
@@ -142,14 +141,11 @@ test('a block height is spaced in thousands, with the same digits', () => {
   expect(formatHeight(undefined)).toBe('0');
 });
 
-test('a phrase is split into its words, whatever the spacing', () => {
-  expect(splitPhrase('abandon  ability\nable ')).toEqual(['abandon', 'ability', 'able']);
-  expect(splitPhrase('')).toEqual([]);
-  expect(splitPhrase(undefined)).toEqual([]);
-});
-
 test('the drawing code never touches the recovery phrase or the network', () => {
   const source = fs.readFileSync(path.join(__dirname, 'geometry.js'), 'utf8');
   expect(source).not.toMatch(/fetch\(|XMLHttpRequest|localStorage|sessionStorage|console\./);
-  expect(source).not.toMatch(/\.seed\b/);
+  // The code, comments left out, has no name for the phrase: no function
+  // here takes it.
+  const code = source.replace(/\/\/.*$/gm, '');
+  expect(code).not.toMatch(/seed|phrase|mnemonic|word/i);
 });

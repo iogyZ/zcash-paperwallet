@@ -6,7 +6,8 @@ import {
   ZCASH_MARK_VIEWBOX,
 } from "../design/brand/zcashMark";
 import FoldFigure from "./FoldFigure";
-import { formatHeight, groupAddress, panelBands, qrCode, rosette, splitPhrase } from "./geometry";
+import { formatHeight, groupAddress, panelBands, qrCode, rosette } from "./geometry";
+import { splitPhrase } from "./phrase";
 import "./Sheet.css";
 
 export const WORD_COUNT = 24;
@@ -124,8 +125,9 @@ function useFitToWidth(frameRef) {
 
 // One paper wallet as an A4 sheet.
 //
-// `showPhrase`: the 24 words are in the page only while this is true. It is
-// true during a print job, or after the person asks to copy them by hand.
+// `showPhrase`: the 24 words are in the sheet only while this is true, which
+// is for the length of a print job. The list for copying by hand is not
+// part of the sheet.
 // `showViewingKey`: the same for the viewing key QR, which shows the
 // balance and the history. Left false, neither is anywhere in the page.
 function Sheet({

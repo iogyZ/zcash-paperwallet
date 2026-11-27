@@ -1,9 +1,10 @@
 // The drawings of the printed sheet, as numbers and path strings.
 //
 // Security printing: a rosette, bands of interlaced waves, a grid for the
-// words. Everything here is computed from fixed formulas and from public
-// data (the address, a block height). Nothing in this file receives the
-// recovery phrase.
+// words. Everything here is computed from fixed formulas and from what it
+// is given: the address, a block height and, for its QR code during a
+// print job, the viewing key. The 24 words never come here: they are
+// handled in ./phrase.js.
 import QRCode from "qrcode";
 
 const TAU = Math.PI * 2;
@@ -120,13 +121,4 @@ export function groupAddress(address, groupSize = 8) {
 export function formatHeight(height) {
   const digits = String(Math.trunc(Number(height) || 0));
   return digits.replace(/\B(?=(\d{3})+(?!\d))/g, " ");
-}
-
-// The 24 words, or fewer if the phrase is not what it should be: the sheet
-// then shows the gap instead of hiding it.
-export function splitPhrase(phrase) {
-  return String(phrase || "")
-    .trim()
-    .split(/\s+/)
-    .filter(Boolean);
 }
