@@ -1,5 +1,6 @@
 import { existsSync, readFileSync } from 'fs';
 import path from 'path';
+import { translate } from './i18n';
 
 const publicFolder = path.join(__dirname, '..', 'public');
 const html = readFileSync(path.join(publicFolder, 'index.html'), 'utf8');
@@ -8,9 +9,13 @@ const manifest = JSON.parse(readFileSync(path.join(publicFolder, 'manifest.json'
 const tokens = readFileSync(path.join(__dirname, 'design', 'tokens.css'), 'utf8');
 const background = /--bg:\s*(#[0-9A-Fa-f]{6})/.exec(tokens)[1];
 
+// One name everywhere, the one the page gives itself once it runs: a tab
+// title that changes while loading reads as two sites. The name has no
+// "Zcash" in it: the trademark policy keeps that word out of product names.
 test('the page and the installed app carry the name and the colour of the site', () => {
-  expect(page.title).toBe('Zcash Paper Wallet');
-  expect(manifest.name).toBe('Zcash Paper Wallet');
+  expect(page.title).toBe(translate('en', 'title'));
+  expect(page.title).toBe('Paper Wallet');
+  expect(manifest.name).toBe('Paper Wallet');
   expect(manifest.short_name).toBe('Paper Wallet');
   expect(page.querySelector('meta[name="theme-color"]').getAttribute('content')).toBe(background);
   expect(manifest.theme_color).toBe(background);
