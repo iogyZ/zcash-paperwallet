@@ -10,7 +10,6 @@
     "qrcode": "^1.5.4",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
-    "react-router-dom": "^7.1.2",
     "react-scripts": "5.0.1",
     "web-vitals": "^4.2.4"
   },
@@ -35,12 +34,6 @@
     "ignorePatterns": [
       "src/wasm/"
     ]
-  },
-  "jest": {
-    "moduleNameMapper": {
-      "^react-router-dom$": "<rootDir>/node_modules/react-router-dom/dist/index.js",
-      "^react-router/dom$": "<rootDir>/node_modules/react-router/dist/development/dom-export.js"
-    }
   },
   "browserslist": {
     "production": [

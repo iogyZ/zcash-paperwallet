@@ -5,7 +5,8 @@
 import '@testing-library/jest-dom';
 import { TextDecoder, TextEncoder } from 'util';
 
-// react-router 7 expects these globals; the jsdom bundled with CRA lacks them.
+// The QR code library encodes its data with TextEncoder; the jsdom bundled
+// with CRA lacks it.
 Object.assign(global, { TextDecoder, TextEncoder });
 
 // The jsdom bundled with CRA has no crypto.getRandomValues. The page uses it
