@@ -76,6 +76,10 @@ test('the words are marked as English for whoever has the page read out', () => 
   draw({ language: 'pt-BR', showPhrase: true });
   expect(screen.getByTestId('sheet-words')).toHaveAttribute('lang', 'en');
   expect(screen.getByTestId('sheet-words')).toHaveAttribute('translate', 'no');
+  // So are the terms the sheet keeps in English.
+  for (const term of ['Paper Wallet', 'Birthday height', 'Viewing key']) {
+    expect([term, screen.getByText(term).getAttribute('lang')]).toEqual([term, 'en']);
+  }
 });
 
 test('the phrase is inside the fold, never on the outside panel', () => {

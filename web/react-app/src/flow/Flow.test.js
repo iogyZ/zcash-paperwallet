@@ -616,6 +616,20 @@ describe('language, focus and what the page keeps', () => {
     expect(options.map((option) => option.value)).toEqual(['en', 'pt-BR']);
   });
 
+  test('every screen has one top title, the title of its step', async () => {
+    const top = () => screen.getAllByRole('heading', { level: 1 }).map((node) => node.textContent);
+    await open();
+    expect(top()).toEqual(['Keep your ZEC on paper.']);
+    await userEvent.click(screen.getByRole('button', { name: /Continue online|Start/ }));
+    expect(top()).toEqual(['Move to mix.']);
+    await userEvent.click(screen.getByRole('button', { name: 'Generate now' }));
+    expect(top()).toEqual(['Ready to print.']);
+    await userEvent.click(screen.getByRole('button', { name: 'Print' }));
+    expect(top()).toEqual(['Check your paper.']);
+    await typeAsked();
+    expect(top()).toEqual(['Fold and seal.']);
+  });
+
   test('each step change puts the focus on the title of the new step', async () => {
     await toGenerate();
     expect(document.activeElement).toBe(screen.getByRole('heading', { name: 'Move to mix.' }));

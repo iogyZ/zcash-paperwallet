@@ -229,13 +229,13 @@ body {
   line-height: 1.04;
   letter-spacing: -0.035em;
 }
-.pw .step h2 {
+/* Each screen has one title, the title of its step. */
+.pw .step h1.h-step {
   font-size: clamp(30px, 3.2vw, 40px);
   line-height: 1.1;
   letter-spacing: -0.03em;
 }
-.pw .step h1:focus,
-.pw .step h2:focus {
+.pw .step h1:focus {
   outline: none;
 }
 .pw .lead {

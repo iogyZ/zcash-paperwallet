@@ -428,9 +428,9 @@ function Flow({ wasm }) {
 
               {step === GENERATE && (
                 <section className="step" aria-labelledby="h-1">
-                  <h2 id="h-1" tabIndex={-1} ref={heading(GENERATE)}>
+                  <h1 className="h-step" id="h-1" tabIndex={-1} ref={heading(GENERATE)}>
                     {t("h1b")}
-                  </h2>
+                  </h1>
                   <p className="lead" id="mix-how">
                     {t(coarse ? "mix_touch" : "mix")}
                   </p>
@@ -473,9 +473,9 @@ function Flow({ wasm }) {
 
               {step === PRINT && wallet && (
                 <section className="step" aria-labelledby="h-2">
-                  <h2 id="h-2" tabIndex={-1} ref={heading(PRINT)}>
+                  <h1 className="h-step" id="h-2" tabIndex={-1} ref={heading(PRINT)}>
                     {t("h2")}
-                  </h2>
+                  </h1>
                   <p className="lead">{t("lead2")}</p>
                   <div className="actions">
                     <button className="btn btn-gold" type="button" onClick={print}>
@@ -536,9 +536,9 @@ function Flow({ wasm }) {
 
               {step === CHECK && wallet && ask.length === 3 && (
                 <section className="step" aria-labelledby="h-3">
-                  <h2 id="h-3" tabIndex={-1} ref={heading(CHECK)}>
+                  <h1 className="h-step" id="h-3" tabIndex={-1} ref={heading(CHECK)}>
                     {t("h3")}
-                  </h2>
+                  </h1>
                   <p className="lead">
                     {t("ask", ask[0] + 1, ask[1] + 1, ask[2] + 1)}
                   </p>
@@ -582,9 +582,9 @@ function Flow({ wasm }) {
 
               {step === SEAL && wallet && (
                 <section className="step" aria-labelledby="h-4">
-                  <h2 id="h-4" tabIndex={-1} ref={heading(SEAL)}>
+                  <h1 className="h-step" id="h-4" tabIndex={-1} ref={heading(SEAL)}>
                     {t("h4")}
-                  </h2>
+                  </h1>
                   <p className="lead">{t("lead4")}</p>
                   <figure className="foldfig">
                     <FoldAnimation label={t("a_fold_anim")} />

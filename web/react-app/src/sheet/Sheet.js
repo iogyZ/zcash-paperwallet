@@ -158,7 +158,9 @@ function Sheet({
         <section className="panel pa" aria-label={t("a_pa")}>
           <Bands panel="a" />
           <header className="p-head">
-            <span translate="no">Paper Wallet</span>
+            <span translate="no" lang="en">
+              Paper Wallet
+            </span>
             <span className="mono">{t("s_net", formatDate(date, locale))}</span>
           </header>
           <div className="seal">
@@ -203,7 +205,7 @@ function Sheet({
             <h3 className="p-title">{t("s_phrase")}</h3>
             <p className="p-text">{t("s_phrase_t")}</p>
             <div className="bday">
-              <span className="p-cap" translate="no">
+              <span className="p-cap" translate="no" lang="en">
                 Birthday height
               </span>
               <b data-testid="sheet-birthday">{formatHeight(wallet.birthday)}</b>
@@ -273,7 +275,9 @@ function Sheet({
             </figure>
           </div>
           <aside className="vk">
-            <h4 translate="no">Viewing key</h4>
+            <h4 translate="no" lang="en">
+              Viewing key
+            </h4>
             <div className="vk-qr" data-testid="sheet-viewing-key">
               {showViewingKey ? (
                 <Qr data={wallet.ufvk} level="L" label={t("a_vk")} />
