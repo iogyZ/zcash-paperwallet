@@ -514,6 +514,31 @@ describe('checking the paper', () => {
     }
   });
 
+  test('it asks to look at all 24 words, not only the three typed', async () => {
+    await toCheck();
+    expect(pageText()).toContain('First see that all 24 words are on the paper.');
+  });
+
+  test('where nothing was printed, the list for copying by hand is one press away', async () => {
+    await toPrint();
+    // A browser where printing does nothing: the page moves on all the same.
+    await userEvent.click(screen.getByRole('button', { name: 'Print' }));
+    expect(screen.getByRole('heading', { name: 'Check your paper.' })).toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole('button', { name: 'No printer? Copy by hand' }));
+
+    expect(screen.getByRole('heading', { name: 'Ready to print.' })).toBeInTheDocument();
+    const items = within(screen.getByTestId('hand-copy')).getAllByRole('listitem');
+    expect(items.map((item) => item.lastChild.textContent)).toEqual(WORDS);
+    // Same wallet, and the sheet still shows nothing.
+    expect(screen.getByTestId('sheet-address').textContent).toBe(WALLET.address);
+    expect(wordsOnSheet()).toEqual([]);
+
+    await userEvent.click(screen.getByRole('button', { name: 'Copied, hide it' }));
+    expect(screen.getByRole('heading', { name: 'Check your paper.' })).toBeInTheDocument();
+    expect(pageText()).not.toContain('abandon');
+  });
+
   test('"Print again" prints and asks again', async () => {
     await toCheck();
     await userEvent.type(document.getElementById('v1'), 'abandon');

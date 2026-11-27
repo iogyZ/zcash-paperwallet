@@ -39,6 +39,7 @@
   "hand_done": "Copied, hide it",
   "h3": "Check your paper.",
   "ask": "Type words {0}, {1} and {2}.",
+  "ask_all": "First see that all 24 words are on the paper.",
   "word": "Word {0}",
   "check": "Check",
   "bad": "A word doesn't match. Look again.",

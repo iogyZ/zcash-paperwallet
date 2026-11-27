@@ -306,6 +306,14 @@ function Flow({ wasm }) {
     }
   };
 
+  // From the check step back to the list for copying by hand. Where the
+  // browser printed nothing, the person has no paper to check.
+  const backToHandCopy = () => {
+    setMismatch(false);
+    setHandOpen(true);
+    goTo(PRINT);
+  };
+
   // "Start over" and "Make another wallet": nothing of this wallet stays.
   const startAgain = () => {
     setPrinting(false);
@@ -542,6 +550,8 @@ function Flow({ wasm }) {
                   <p className="lead">
                     {t("ask", ask[0] + 1, ask[1] + 1, ask[2] + 1)}
                   </p>
+                  {/* Three words are asked; a word missing elsewhere is for the eye. */}
+                  <p className="note">{t("ask_all")}</p>
                   <form className="verify" autoComplete="off" noValidate onSubmit={check}>
                     {[0, 1, 2].map((k) => (
                       <label key={k} htmlFor={`v${k + 1}`}>
@@ -572,6 +582,10 @@ function Flow({ wasm }) {
                   <div className="more">
                     <button className="tlink" type="button" onClick={print}>
                       {t("reprint")}
+                    </button>
+                    {/* Where nothing was printed, the way to paper is still here. */}
+                    <button className="tlink" type="button" onClick={backToHandCopy}>
+                      {t("hand")}
                     </button>
                     <button className="tlink" type="button" onClick={startAgain}>
                       {t("again")}
