@@ -43,8 +43,10 @@
   text-align: left;
   -webkit-font-smoothing: antialiased;
 }
-/* black and white printing: no colour is left for the printer to guess */
+/* black and white printing: every colour of the sheet becomes a grey, so
+   that no colour ink is asked for. A test reads every element. */
 .sheet.mono-ink {
+  --ink-2: #555;
   --g-line: #000;
   --gold-paper: #000;
   --fold: #8C8C8C;

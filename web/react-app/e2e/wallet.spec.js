@@ -358,24 +358,49 @@ test('the whole way, twice, asks the network for nothing once the page is open',
 test('black and white ink leaves no colour on the sheet', async ({ page }) => {
   await generateWallet(page);
   await waitForSheet(page);
-  const colours = () => {
-    const sheet = document.querySelector('.sheet');
-    return {
-      mark: getComputedStyle(sheet.querySelector('.zcash-mark path')).fill,
-      line: getComputedStyle(sheet.querySelector('.rosette path')).stroke,
-      number: getComputedStyle(sheet.querySelector('.words .i')).color,
+  // Every colour any element of the sheet would send to the printer that
+  // is not a grey, with the words and the viewing key in it.
+  const coloured = () => {
+    const properties = [
+      'color', 'backgroundColor', 'fill', 'stroke', 'outlineColor', 'textDecorationColor',
+      'borderTopColor', 'borderRightColor', 'borderBottomColor', 'borderLeftColor',
+    ];
+    const isGrey = (value) => {
+      const numbers = (String(value).match(/[\d.]+/g) || []).map(Number);
+      if (!/^rgb/.test(String(value)) || numbers.length < 3) return true;
+      const [red, green, blue, alpha = 1] = numbers;
+      return alpha === 0 || (red === green && green === blue);
     };
+    const found = new Set();
+    for (const node of document.querySelectorAll('.sheet, .sheet *')) {
+      const style = getComputedStyle(node);
+      for (const property of properties) {
+        if (!isGrey(style[property])) found.add(`${property}: ${style[property]}`);
+      }
+    }
+    return [...found].sort();
   };
 
-  expect(await page.evaluate(colours)).toEqual({
-    mark: 'rgb(244, 183, 40)',
-    line: 'rgb(138, 97, 0)',
-    number: 'rgb(138, 97, 0)',
-  });
+  await page.evaluate(() => window.dispatchEvent(new Event('beforeprint')));
+  await page.emulateMedia({ media: 'print' });
+  // In colour the check finds the gold and the yellow of the mark.
+  const inColour = await page.evaluate(coloured);
+  expect(inColour).toContain('fill: rgb(244, 183, 40)');
+  expect(inColour.length).toBeGreaterThan(2);
+  await page.emulateMedia({ media: null });
+  await page.evaluate(() => window.dispatchEvent(new Event('afterprint')));
 
   await page.getByRole('button', { name: 'B&W' }).click();
-  expect(await page.evaluate(colours)).toEqual({ mark: 'rgb(0, 0, 0)', line: 'rgb(0, 0, 0)', number: 'rgb(0, 0, 0)' });
   await expect(page.getByRole('button', { name: 'B&W' })).toHaveAttribute('aria-pressed', 'true');
+
+  await page.evaluate(() => window.dispatchEvent(new Event('beforeprint')));
+  await page.emulateMedia({ media: 'print' });
+  expect(await page.evaluate(coloured)).toEqual([]);
+  expect(
+    await page.evaluate(() => getComputedStyle(document.querySelector('.sheet .zcash-mark path')).fill)
+  ).toBe('rgb(0, 0, 0)');
+  await page.emulateMedia({ media: null });
+  await page.evaluate(() => window.dispatchEvent(new Event('afterprint')));
 });
 
 test('the language changes page and sheet together, without making a new wallet', async ({ page }) => {
