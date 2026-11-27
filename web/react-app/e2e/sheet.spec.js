@@ -158,6 +158,32 @@ test('the printed sheet carries the words, and the page has none of them afterwa
   await expect.poll(() => page.evaluate(wordsOnSheet)).toEqual([]);
 });
 
+// The words and the viewing key go into the page for the printer. A browser
+// that never says the job is over would keep them there, so the screen must
+// not be showing them meanwhile.
+test('during a print job the words and the viewing key are in the page but not painted on screen', async ({ page }) => {
+  await generateWallet(page);
+  await waitForSheet(page);
+  await page.evaluate(() => window.dispatchEvent(new Event('beforeprint')));
+
+  const words = page.locator('.sheet .words .w-real');
+  const key = page.locator('.sheet .vk-qr svg:not(.vk-mask)');
+  await expect(words).toHaveCount(24);
+  await expect(key).toHaveCount(1);
+  for (const index of [0, 11, 23]) await expect(words.nth(index)).toBeHidden();
+  await expect(key).toBeHidden();
+
+  // What the printer gets has them.
+  await page.emulateMedia({ media: 'print' });
+  for (const index of [0, 11, 23]) await expect(words.nth(index)).toBeVisible();
+  await expect(key).toBeVisible();
+
+  // No afterprint here: the print style no longer applying ends the job.
+  await page.emulateMedia({ media: null });
+  await expect(words).toHaveCount(0);
+  await expect(key).toHaveCount(0);
+});
+
 // The viewing key shows the balance and the whole history. It is printed,
 // inside the fold; it is never on the screen.
 test('the viewing key QR is in the page for the print job only', async ({ page }) => {
@@ -173,11 +199,8 @@ test('the viewing key QR is in the page for the print job only', async ({ page }
   expect(await page.evaluate(viewingKeyOnPage)).toBe(false);
   await page.getByRole('button', { name: 'Hide the phrase' }).click();
 
-  const duringPrint = await page.evaluate((source) => {
-    window.dispatchEvent(new Event('beforeprint'));
-    // eslint-disable-next-line no-eval
-    return eval(`(${source})()`);
-  }, viewingKeyOnPage.toString());
+  await page.evaluate(() => window.dispatchEvent(new Event('beforeprint')));
+  const duringPrint = await page.evaluate(viewingKeyOnPage);
   expect(duringPrint).toBe(true);
   // On the inside panel, and nowhere on the outside one.
   expect(await page.locator('.sheet .pc .vk-qr svg:not(.vk-mask)').count()).toBe(1);

@@ -113,11 +113,8 @@ test('the sheet holds the recovery phrase for the print job only', async ({ page
   expect(await page.evaluate(viewingKeyOnPage)).toBe(false);
 
   // Print: the words must be in the sheet by the time beforeprint returns.
-  const duringPrint = await page.evaluate((source) => {
-    window.dispatchEvent(new Event('beforeprint'));
-    // eslint-disable-next-line no-eval
-    return eval(`(${source})()`);
-  }, wordsOnSheet.toString());
+  await page.evaluate(() => window.dispatchEvent(new Event('beforeprint')));
+  const duringPrint = await page.evaluate(wordsOnSheet);
   expect(duringPrint).toHaveLength(24);
   for (const word of duringPrint) expect(word).toMatch(/^[a-z]+$/);
 

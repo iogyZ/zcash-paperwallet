@@ -295,6 +295,36 @@ describe('the print step', () => {
     expect(wordsOnSheet()).toEqual([]);
   });
 
+  test('such a job is also ended when the print style stops applying', async () => {
+    const realMatchMedia = window.matchMedia;
+    const listeners = new Set();
+    window.matchMedia = jest.fn((query) => ({
+      matches: false,
+      media: query,
+      addEventListener: (type, listener) => {
+        if (query === 'print' && type === 'change') listeners.add(listener);
+      },
+      removeEventListener: (type, listener) => listeners.delete(listener),
+    }));
+    try {
+      await toPrint();
+      fireEvent(window, new Event('beforeprint'));
+      expect(wordsOnSheet()).toEqual(WORDS);
+      expect(listeners.size).toBe(1);
+
+      // The print style coming on is not the end of the job.
+      act(() => [...listeners].forEach((listener) => listener({ matches: true })));
+      expect(wordsOnSheet()).toEqual(WORDS);
+
+      act(() => [...listeners].forEach((listener) => listener({ matches: false })));
+      expect(wordsOnSheet()).toEqual([]);
+      expect(viewingKeyOnSheet()).toBe(false);
+      expect(listeners.size).toBe(0);
+    } finally {
+      window.matchMedia = realMatchMedia;
+    }
+  });
+
   test('after Print the page asks for three words', async () => {
     await toPrint();
     await userEvent.click(screen.getByRole('button', { name: 'Print' }));

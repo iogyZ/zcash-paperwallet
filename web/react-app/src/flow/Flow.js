@@ -223,15 +223,24 @@ function Flow({ wasm }) {
   }, []);
 
   // A browser that never reports the end of a print job would leave the
-  // words in the sheet. While a print dialog is open the page gets no
-  // input, so the first key or pointer press after it means the job is over.
+  // words in the sheet. They are not painted on the screen meanwhile (see
+  // Sheet.css), and these take them out of the page: the print style no
+  // longer applying, or the first key or pointer press, since the page gets
+  // no input while a print dialog is open.
   useEffect(() => {
     if (!printing) return undefined;
     const end = () => setPrinting(false);
+    const printMedia = typeof window.matchMedia === "function" ? window.matchMedia("print") : null;
+    const onMedia = (event) => {
+      if (!event.matches) end();
+    };
+    const watchesMedia = Boolean(printMedia && typeof printMedia.addEventListener === "function");
+    if (watchesMedia) printMedia.addEventListener("change", onMedia);
     window.addEventListener("pointerdown", end, true);
     window.addEventListener("keydown", end, true);
     window.addEventListener("pagehide", end);
     return () => {
+      if (watchesMedia) printMedia.removeEventListener("change", onMedia);
       window.removeEventListener("pointerdown", end, true);
       window.removeEventListener("keydown", end, true);
       window.removeEventListener("pagehide", end);

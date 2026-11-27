@@ -99,7 +99,7 @@ test('the whole flow runs under the policy without a single violation', async ({
   );
   // A print job: the words and the viewing key go in and come out.
   await page.evaluate(() => window.dispatchEvent(new Event('beforeprint')));
-  await expect(page.locator('.sheet .words .w-real').first()).toBeVisible();
+  await expect(page.locator('.sheet .words .w-real')).toHaveCount(24);
   await page.evaluate(() => window.dispatchEvent(new Event('afterprint')));
   const words = await readWordsByHand(page);
   await page.getByRole('button', { name: 'B&W' }).click();

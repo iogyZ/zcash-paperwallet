@@ -313,6 +313,15 @@
 .sheet .print-fail {
   display: none;
 }
+/* During a print job the words and the viewing key are in the page, for
+   the printer. They are never painted on the screen: a browser that does
+   not report the end of the job would leave them there to be read. */
+@media screen {
+  .sheet .words .w-real,
+  .sheet .vk-qr svg:not(.vk-mask) {
+    visibility: hidden;
+  }
+}
 
 /* ---- panel C, inside: how to use, and the viewing key ---- */
 .sheet .pc {
