@@ -71,6 +71,13 @@ test('with the words there, the failed print warning is gone', () => {
   expect(screen.queryByTestId('sheet-print-failed')).toBeNull();
 });
 
+// BIP-39 words are English whatever the language of the page.
+test('the words are marked as English for whoever has the page read out', () => {
+  draw({ language: 'pt-BR', showPhrase: true });
+  expect(screen.getByTestId('sheet-words')).toHaveAttribute('lang', 'en');
+  expect(screen.getByTestId('sheet-words')).toHaveAttribute('translate', 'no');
+});
+
 test('the phrase is inside the fold, never on the outside panel', () => {
   const { container } = draw({ showPhrase: true, showViewingKey: true });
   expect(container.querySelector('.pa')).not.toHaveTextContent('abandon');

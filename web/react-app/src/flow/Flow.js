@@ -504,7 +504,7 @@ function Flow({ wasm }) {
                     {handOpen && (
                       <>
                         <p className="warn">{t("hand_warn")}</p>
-                        <ol className="handcopy" translate="no" data-testid="hand-copy">
+                        <ol className="handcopy" translate="no" lang="en" data-testid="hand-copy">
                           {splitPhrase(wallet.seed).map((word, index) => (
                             <li key={index}>
                               <span>{index + 1}</span>

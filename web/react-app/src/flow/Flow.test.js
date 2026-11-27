@@ -366,6 +366,8 @@ describe('copying by hand', () => {
     await userEvent.click(screen.getByRole('button', { name: 'No printer? Copy by hand' }));
     const items = within(screen.getByTestId('hand-copy')).getAllByRole('listitem');
     expect(items.map((item) => item.textContent)).toEqual(WORDS.map((word, i) => `${i + 1}${word}`));
+    expect(screen.getByTestId('hand-copy')).toHaveAttribute('lang', 'en');
+    expect(screen.getByTestId('hand-copy')).toHaveAttribute('translate', 'no');
     expect(pageText()).toContain('No photos or screenshots.');
     // The sheet itself still shows nothing, and never the viewing key.
     expect(wordsOnSheet()).toEqual([]);

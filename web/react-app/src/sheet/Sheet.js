@@ -214,6 +214,7 @@ function Sheet({
           <ol
             className="words"
             translate="no"
+            lang="en"
             data-testid="sheet-words"
             aria-label={showPhrase ? t("s_phrase") : t("a_words_hidden")}
           >
