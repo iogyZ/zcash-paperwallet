@@ -376,6 +376,36 @@ describe('copying by hand', () => {
     expect(screen.queryByTestId('hand-copy')).toBeNull();
     expect(pageText()).not.toContain('abandon');
   });
+
+  test('a print job from the browser menu closes the list too, and it stays closed', async () => {
+    await toPrint();
+    await userEvent.click(screen.getByRole('button', { name: 'No printer? Copy by hand' }));
+
+    fireEvent(window, new Event('beforeprint'));
+    expect(screen.queryByTestId('hand-copy')).toBeNull();
+    fireEvent(window, new Event('afterprint'));
+
+    expect(screen.queryByTestId('hand-copy')).toBeNull();
+    expect(wordsOnSheet()).toEqual([]);
+    expect(pageText()).not.toContain('abandon');
+  });
+
+  test('a new wallet never opens with the list of the one before', async () => {
+    const second = { ...WALLET, seed: WORDS.map(() => 'zoo').slice(0, 23).concat('wrong').join(' ') };
+    const wasm = { generate_wallet_with_salt: jest.fn().mockReturnValueOnce(WALLET).mockReturnValueOnce(second) };
+    await toPrint(wasm);
+    await userEvent.click(screen.getByRole('button', { name: 'No printer? Copy by hand' }));
+    expect(screen.getByTestId('hand-copy')).toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole('button', { name: 'Start over' }));
+    expect(pageText()).not.toContain('abandon');
+    await userEvent.click(screen.getByRole('button', { name: 'Generate now' }));
+    await screen.findByRole('heading', { name: 'Ready to print.' });
+
+    expect(screen.queryByTestId('hand-copy')).toBeNull();
+    expect(pageText()).not.toContain('zoo');
+    expect(screen.getByRole('button', { name: 'No printer? Copy by hand' })).toHaveAttribute('aria-expanded', 'false');
+  });
 });
 
 describe('checking the paper', () => {

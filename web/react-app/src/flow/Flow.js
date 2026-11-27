@@ -209,9 +209,14 @@ function Flow({ wasm }) {
   useEffect(() => {
     // The browser takes the print snapshot as soon as beforeprint returns,
     // so the render that adds the words has to finish inside the handler.
+    // A job started from the browser menu closes the list for copying by
+    // hand, as the Print button does: no job ends with the words on screen.
     const onBeforePrint = () => {
       printJobStarted.current = true;
-      flushSync(() => setPrinting(true));
+      flushSync(() => {
+        setHandOpen(false);
+        setPrinting(true);
+      });
     };
     const onAfterPrint = () => setPrinting(false);
     window.addEventListener("beforeprint", onBeforePrint);
