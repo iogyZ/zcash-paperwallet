@@ -57,8 +57,24 @@ const pageSource = () => {
 // A text nobody reads is still a text someone has to translate and review.
 test('every text is used by the page', () => {
   const source = pageSource();
-  const unused = keys.filter((key) => !new RegExp(`["'\`]${key}["'\`]`).test(source));
-  expect(unused).toEqual([]);
+  // A key counts as used where it is handed to the translation: t("key"),
+  // translate(language, "key"), either side of a choice inside those, or
+  // the list of step names. A quoted word elsewhere, as in ink === "color",
+  // does not count.
+  const rail = /const RAIL = \[([^\]]*)\]/.exec(source)[1];
+  const used = (key) => {
+    const quoted = `["']${key}["']`;
+    return (
+      new RegExp(`\\bt\\(\\s*${quoted}`).test(source) ||
+      new RegExp(`\\btranslate\\(\\s*\\w+,\\s*${quoted}`).test(source) ||
+      new RegExp(`\\bt\\([^()]*[?:]\\s*${quoted}`).test(source) ||
+      new RegExp(quoted).test(rail)
+    );
+  };
+  expect(keys.filter((key) => !used(key))).toEqual([]);
+  // The check can fail: a word the page only compares with is not a use.
+  expect(used('color')).toBe(true);
+  expect(used('mono')).toBe(false);
 });
 
 // A wallet kept as a file is not a paper wallet: the file stays on the disk,
