@@ -74,6 +74,17 @@ test('the texts send people to paper, never to a file', () => {
   }
 });
 
+// The generate step shows a seal that stands still. An instruction must
+// not send the person looking for something the page does not draw.
+test('the generate step asks for nothing the page does not show', () => {
+  for (const { code } of LANGUAGES) {
+    const texts = readLocale(code);
+    for (const key of ['h1b', 'mix', 'mix_touch']) {
+      expect([code, key, /mol[eé]cul/i.test(texts[key])]).toEqual([code, key, false]);
+    }
+  }
+});
+
 describe.each(LANGUAGES.map((language) => language.code))('%s', (code) => {
   const texts = readLocale(code);
 

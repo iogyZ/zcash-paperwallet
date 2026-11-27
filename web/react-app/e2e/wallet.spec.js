@@ -275,7 +275,7 @@ test('"Make another wallet" starts from zero and leaves nothing of the first', a
 
   await page.getByRole('button', { name: 'Make another wallet' }).click();
 
-  await expect(heading(page, 'Mix the molecules.')).toBeVisible();
+  await expect(heading(page, 'Move to mix.')).toBeVisible();
   await expect(page.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '0');
   await expect(page.locator('.sheet')).toHaveCount(0);
   expect(await page.evaluate(() => document.body.textContent)).not.toContain(firstAddress);
@@ -294,7 +294,7 @@ test('"Start over" drops the wallet that was on the page', async ({ page }) => {
 
   await page.getByRole('button', { name: 'Start over' }).click();
 
-  await expect(heading(page, 'Mix the molecules.')).toBeVisible();
+  await expect(heading(page, 'Move to mix.')).toBeVisible();
   await expect(page.locator('.sheet')).toHaveCount(0);
   expect(await page.evaluate(() => document.body.textContent)).not.toContain(address);
 });
@@ -395,7 +395,7 @@ test('each step change moves the focus to the title of the new step', async ({ p
   await openPage(page);
   await page.getByRole('button', { name: 'Continue online' }).focus();
   await page.keyboard.press('Enter');
-  await expect(heading(page, 'Mix the molecules.')).toBeFocused();
+  await expect(heading(page, 'Move to mix.')).toBeFocused();
 
   await page.keyboard.press('Tab');
   await expect(page.getByRole('button', { name: 'Generate now' })).toBeFocused();
@@ -448,8 +448,8 @@ test('on a phone the whole way works by touch, with nothing wider than the scree
   await openPage(page);
   expect(await page.evaluate(sideways)).toBeLessThanOrEqual(1);
   await page.getByRole('button', { name: 'Continue online' }).tap();
-  await expect(heading(page, 'Mix the molecules.')).toBeVisible();
-  await expect(page.getByText('Drag over the ZKP molecules to mix.')).toBeVisible();
+  await expect(heading(page, 'Move to mix.')).toBeVisible();
+  await expect(page.getByText('Drag your finger anywhere on the page.')).toBeVisible();
   expect(await page.evaluate(sideways)).toBeLessThanOrEqual(1);
 
   await page.getByRole('button', { name: 'Generate now' }).tap();

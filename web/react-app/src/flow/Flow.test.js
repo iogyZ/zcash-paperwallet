@@ -130,7 +130,7 @@ describe('generating', () => {
     Math.random = () => 0.9;
     try {
       const wasm = await toGenerate();
-      expect(screen.getByRole('heading', { name: 'Mix the molecules.' })).toBeInTheDocument();
+      expect(screen.getByRole('heading', { name: 'Move to mix.' })).toBeInTheDocument();
       expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '0');
 
       for (let i = 0; i < 256; i++) fireEvent.mouseMove(window, { clientX: i * 3, clientY: i + 5 });
@@ -216,7 +216,7 @@ describe('generating', () => {
 
     expect(screen.getByRole('alert')).toHaveTextContent('The wallet could not be made.');
     expect(document.querySelector('.sheet')).toBeNull();
-    expect(screen.getByRole('heading', { name: 'Mix the molecules.' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Move to mix.' })).toBeInTheDocument();
     expect(pageText()).not.toContain('Error:');
   });
 
@@ -530,7 +530,7 @@ describe('sealing, and the next wallet', () => {
 
     await userEvent.click(screen.getByRole('button', { name: 'Make another wallet' }));
 
-    expect(screen.getByRole('heading', { name: 'Mix the molecules.' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Move to mix.' })).toBeInTheDocument();
     expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '0');
     expect(document.querySelector('.sheet')).toBeNull();
     expect(pageText()).not.toContain(WALLET.address);
@@ -552,7 +552,7 @@ describe('sealing, and the next wallet', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Start over' }));
     expect(document.querySelector('.sheet')).toBeNull();
     expect(pageText()).not.toContain(WALLET.address);
-    expect(screen.getByRole('heading', { name: 'Mix the molecules.' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Move to mix.' })).toBeInTheDocument();
   });
 
   test('a stray print event before a wallet exists does not show the next one', async () => {
@@ -594,7 +594,7 @@ describe('language, focus and what the page keeps', () => {
 
   test('each step change puts the focus on the title of the new step', async () => {
     await toGenerate();
-    expect(document.activeElement).toBe(screen.getByRole('heading', { name: 'Mix the molecules.' }));
+    expect(document.activeElement).toBe(screen.getByRole('heading', { name: 'Move to mix.' }));
     await userEvent.click(screen.getByRole('button', { name: 'Generate now' }));
     expect(document.activeElement).toBe(await screen.findByRole('heading', { name: 'Ready to print.' }));
   });

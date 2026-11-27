@@ -109,7 +109,7 @@ test('the whole flow runs under the policy without a single violation', async ({
   await page.getByRole('combobox', { name: 'Language' }).selectOption('pt-BR');
   await page.getByText('Avançado').click();
   await page.getByRole('button', { name: 'Fazer outra carteira' }).click();
-  await expect(heading(page, 'Misture as moléculas.')).toBeVisible();
+  await expect(heading(page, 'Mexa para misturar.')).toBeVisible();
 
   expect(await violations(page)).toEqual([]);
   expect(consoleErrors).toEqual([]);
