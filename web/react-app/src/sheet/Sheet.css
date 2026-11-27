@@ -407,6 +407,116 @@
   width: 72mm;
 }
 
+/* ---- on a phone: readable panels instead of a miniature. Screen only:
+   the printed page is A4 whatever the device. ---- */
+@media screen and (max-width: 700px) {
+  .sheet-frame {
+    width: auto;
+    max-width: none;
+    aspect-ratio: auto;
+    overflow: visible;
+  }
+  .sheet-frame .sheet {
+    position: static;
+    transform: none;
+    width: auto;
+    height: auto;
+  }
+  .sheet .panel {
+    height: auto;
+  }
+  .sheet .panel svg.g,
+  .sheet .tab {
+    display: none;
+  }
+  .sheet .micro,
+  .sheet .pc .micro {
+    left: 18px;
+    right: 18px;
+    bottom: 10px;
+  }
+  .sheet .fold-line span {
+    left: 18px;
+  }
+  .sheet .pa {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 18px;
+    padding: 22px 18px 32px;
+  }
+  .sheet .p-head {
+    flex-direction: column;
+    gap: 6px;
+  }
+  .sheet .p-head .mono {
+    max-width: none;
+    text-align: start;
+  }
+  .sheet .seal,
+  .sheet .pa .qr {
+    justify-self: center;
+  }
+  .sheet .pa .qr svg {
+    width: 52mm;
+    height: 52mm;
+  }
+  .sheet .pb {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 20px;
+    padding: 28px 18px 26px;
+  }
+  .sheet .words {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: repeat(12, 11mm);
+  }
+  .sheet .words li:nth-child(6n) {
+    border-bottom: 0.2mm solid var(--rule);
+  }
+  .sheet .words li:nth-child(12n) {
+    border-bottom: 0.25mm solid var(--ink);
+  }
+  .sheet .pc {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
+    row-gap: 22px;
+    padding: 28px 18px 34px;
+  }
+  .sheet .pc .cols,
+  .sheet .howto,
+  .sheet .pc .vk,
+  .sheet .pc .foot {
+    grid-column: 1;
+    grid-row: auto;
+  }
+  .sheet .pc .cols,
+  .sheet .howto {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+  .sheet .howto svg {
+    height: 88px;
+  }
+  .sheet .howto figcaption {
+    font-size: 8.4pt;
+    line-height: 1.35;
+  }
+  .sheet .pc .vk {
+    justify-items: start;
+    gap: 8px;
+  }
+  .sheet .vk-qr svg {
+    width: 52mm;
+    height: 52mm;
+  }
+  .sheet .pc .foot {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+  }
+  .sheet .pc .foot .field {
+    width: auto;
+  }
+}
+
 /* ---- on paper: one sheet, one page, edge to edge ---- */
 @media print {
   @page {
