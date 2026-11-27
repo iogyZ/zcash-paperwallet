@@ -441,6 +441,26 @@ describe('checking the paper', () => {
     expect(pageText()).not.toContain('abandon');
   });
 
+  test('a second wrong answer is said again, and the fields are marked', async () => {
+    await toCheck();
+    const wrong = WORDS.map(() => 'zebra');
+    expect(document.getElementById('v1')).not.toHaveAttribute('aria-invalid');
+
+    await typeAsked(wrong);
+    const live = document.getElementById('check-result');
+    expect(live).toHaveAttribute('aria-live', 'polite');
+    const first = live.firstChild;
+    for (const id of ['v1', 'v2', 'v3']) {
+      expect(document.getElementById(id)).toHaveAttribute('aria-invalid', 'true');
+      expect(document.getElementById(id)).toHaveAttribute('aria-describedby', 'check-result');
+    }
+
+    await typeAsked(wrong);
+    expect(live).toHaveTextContent("A word doesn't match. Look again.");
+    // Not the same node: the same text left in place would not be read out twice.
+    expect(live.firstChild).not.toBe(first);
+  });
+
   test('empty fields do not pass', async () => {
     await toCheck();
     await userEvent.click(screen.getByRole('button', { name: 'Check' }));
@@ -459,10 +479,16 @@ describe('checking the paper', () => {
 
   test('"Print again" prints and asks again', async () => {
     await toCheck();
+    await userEvent.type(document.getElementById('v1'), 'abandon');
+    await userEvent.type(document.getElementById('v3'), 'zebra');
+
     await userEvent.click(screen.getByRole('button', { name: 'Print again' }));
+
     expect(window.print).toHaveBeenCalledTimes(1);
     expect(screen.getByRole('heading', { name: 'Check your paper.' })).toBeInTheDocument();
     expect(pageText()).not.toContain('abandon');
+    // The positions are drawn again: what was typed for the old ones goes.
+    for (const id of ['v1', 'v2', 'v3']) expect(document.getElementById(id).value).toBe('');
   });
 });
 

@@ -94,6 +94,8 @@ function Flow({ wasm }) {
   const [handOpen, setHandOpen] = useState(false);
   const [ask, setAsk] = useState([]);
   const [mismatch, setMismatch] = useState(false);
+  // Counts the wrong answers, so that each one is said again.
+  const [tries, setTries] = useState(0);
   const [ink, setInk] = useState("color");
   // Counts the wallets started, so that each one collects from zero.
   const [round, setRound] = useState(0);
@@ -253,6 +255,10 @@ function Flow({ wasm }) {
   }, [printing]);
 
   const askForWords = () => {
+    // New positions: nothing typed for the old ones stays under them.
+    inputs.current.forEach((input) => {
+      if (input) input.value = "";
+    });
     setAsk(pickPositions());
     setMismatch(false);
     goTo(CHECK);
@@ -288,6 +294,7 @@ function Flow({ wasm }) {
       goTo(SEAL);
     } else {
       setMismatch(true);
+      setTries((value) => value + 1);
       if (inputs.current[0]) inputs.current[0].focus();
     }
   };
@@ -542,6 +549,8 @@ function Flow({ wasm }) {
                           autoCorrect="off"
                           autoCapitalize="none"
                           spellCheck={false}
+                          aria-describedby="check-result"
+                          aria-invalid={mismatch ? "true" : undefined}
                         />
                       </label>
                     ))}
@@ -549,8 +558,9 @@ function Flow({ wasm }) {
                       {t("check")}
                     </button>
                   </form>
-                  <p className={mismatch ? "result bad" : "result"} aria-live="polite">
-                    {mismatch ? t("bad") : ""}
+                  {/* A new node for each wrong answer: a screen reader says it again. */}
+                  <p className={mismatch ? "result bad" : "result"} id="check-result" aria-live="polite">
+                    {mismatch ? <span key={tries}>{t("bad")}</span> : ""}
                   </p>
                   <div className="more">
                     <button className="tlink" type="button" onClick={print}>
