@@ -24,10 +24,13 @@ const RAIL = ["r1", "r2", "r3", "r4"];
 // A wallet the page can put on paper: 24 words, a unified address, a
 // viewing key and a block height. The generator answers a failure with
 // texts in these fields, and those must never be printed as a wallet.
+// BIP-39 English words are plain lowercase letters.
 export function isWholeWallet(wallet) {
+  const words = wallet ? splitPhrase(wallet.seed) : [];
   return Boolean(
     wallet &&
-      splitPhrase(wallet.seed).length === 24 &&
+      words.length === 24 &&
+      words.every((word) => /^[a-z]+$/.test(word)) &&
       /^u1[0-9a-z]{40,}$/.test(String(wallet.address)) &&
       /^uview1[0-9a-z]{40,}$/.test(String(wallet.ufvk)) &&
       Number.isInteger(wallet.birthday) &&
@@ -531,18 +534,18 @@ function Flow({ wasm }) {
                 </section>
               )}
 
-              {step === CHECK && wallet && (
+              {step === CHECK && wallet && ask.length === 3 && (
                 <section className="step" aria-labelledby="h-3">
                   <h2 id="h-3" tabIndex={-1} ref={heading(CHECK)}>
                     {t("h3")}
                   </h2>
                   <p className="lead">
-                    {ask.length === 3 ? t("ask", ask[0] + 1, ask[1] + 1, ask[2] + 1) : t("ask0")}
+                    {t("ask", ask[0] + 1, ask[1] + 1, ask[2] + 1)}
                   </p>
                   <form className="verify" autoComplete="off" noValidate onSubmit={check}>
                     {[0, 1, 2].map((k) => (
                       <label key={k} htmlFor={`v${k + 1}`}>
-                        <span>{t("word", ask[k] === undefined ? "" : ask[k] + 1)}</span>
+                        <span>{t("word", ask[k] + 1)}</span>
                         <input
                           id={`v${k + 1}`}
                           name={`v${k + 1}`}

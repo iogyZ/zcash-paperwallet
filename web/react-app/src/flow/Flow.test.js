@@ -206,6 +206,7 @@ describe('generating', () => {
   test.each([
     ['an error text in place of the phrase', { ...WALLET, seed: 'Error: Could not retrieve seed' }],
     ['a phrase of 23 words', { ...WALLET, seed: WORDS.slice(0, 23).join(' ') }],
+    ['24 pieces that are not words', { ...WALLET, seed: WORDS.slice(0, 23).concat('Error:').join(' ') }],
     ['an error text in place of the address', { ...WALLET, address: 'Error: No unified address' }],
     ['an error text in place of the viewing key', { ...WALLET, ufvk: 'Error: No UFVK' }],
     ['no birthday', { ...WALLET, birthday: 0 }],
@@ -427,6 +428,24 @@ describe('copying by hand', () => {
 });
 
 describe('checking the paper', () => {
+  test('which words are asked comes from the secure random source', async () => {
+    // The draws, in order: 17, 4, 4 again (not a new position), 9.
+    const draws = [17, 4, 4, 9];
+    const source = jest.spyOn(global.crypto, 'getRandomValues').mockImplementation((box) => {
+      if (box instanceof Uint32Array) box[0] = draws.shift();
+      else box.fill(7);
+      return box;
+    });
+    try {
+      await toCheck();
+    } finally {
+      source.mockRestore();
+    }
+    expect(askedPositions()).toEqual([5, 10, 18]);
+    expect(pageText()).toContain('Type words 5, 10 and 18.');
+    expect(draws).toEqual([]);
+  });
+
   test('three different positions are asked, in order', async () => {
     await toCheck();
     const positions = askedPositions();
