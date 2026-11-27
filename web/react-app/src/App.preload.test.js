@@ -22,6 +22,6 @@ jest.mock('./design/fonts', () => ({
 test('asks for the typefaces when the page opens, before any wallet', async () => {
   render(<App />);
 
-  expect(await screen.findByText(/move your mouse to gather entropy/i)).toBeInTheDocument();
+  expect(await screen.findByRole('heading', { level: 1 })).toBeInTheDocument();
   expect(mockFontRequests.length).toBeGreaterThan(0);
 });

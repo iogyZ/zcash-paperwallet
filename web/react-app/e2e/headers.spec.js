@@ -1,6 +1,7 @@
 const fs = require('fs');
 const path = require('path');
 const { test, expect } = require('@playwright/test');
+const { answerCheck, generateWallet, heading, printToCheck, readWordsByHand } = require('./helpers');
 
 const EXPECTED = {
   'content-security-policy':
@@ -27,17 +28,6 @@ async function recordViolations(page) {
 }
 
 const violations = (page) => page.evaluate(() => window.__cspViolations);
-
-async function generateWallet(page) {
-  await page.goto('/');
-  const addButton = page.getByRole('button', { name: 'Add New Wallet' });
-  for (let lap = 0; lap < 40 && !(await addButton.isVisible()); lap++) {
-    await page.mouse.move(200 + ((lap * 137) % 800), 150 + ((lap * 91) % 500), {
-      steps: 40,
-    });
-  }
-  await expect(addButton).toBeVisible();
-}
 
 test('every response carries the security headers from vercel.json', async ({ request }) => {
   for (const url of ['/', '/about', '/static/does-not-exist.js', '/manifest.json']) {
@@ -111,12 +101,15 @@ test('the whole flow runs under the policy without a single violation', async ({
   await page.evaluate(() => window.dispatchEvent(new Event('beforeprint')));
   await expect(page.locator('.sheet .words .w-real').first()).toBeVisible();
   await page.evaluate(() => window.dispatchEvent(new Event('afterprint')));
-  await page.getByRole('button', { name: 'Show recovery phrase' }).click();
-  await page.getByLabel('Text only').check();
-  await expect(page.locator('.wallet-card canvas').first()).toBeVisible();
-  await page.getByRole('button', { name: 'Add New Wallet' }).click();
-  await page.getByRole('link', { name: 'About' }).click();
-  await expect(page.getByText('About This Website')).toBeVisible();
+  const words = await readWordsByHand(page);
+  await page.getByRole('button', { name: 'B&W' }).click();
+  await printToCheck(page);
+  await answerCheck(page, words);
+  await expect(heading(page, 'Fold and seal.')).toBeVisible();
+  await page.getByRole('combobox', { name: 'Language' }).selectOption('pt-BR');
+  await page.getByText('Avançado').click();
+  await page.getByRole('button', { name: 'Fazer outra carteira' }).click();
+  await expect(heading(page, 'Misture as moléculas.')).toBeVisible();
 
   expect(await violations(page)).toEqual([]);
   expect(consoleErrors).toEqual([]);

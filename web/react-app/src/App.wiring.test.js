@@ -12,7 +12,7 @@ jest.mock('./wasm/web', () => ({
   generate_wallet_with_salt: () => ({ from: 'typed wrapper' }),
 }));
 
-jest.mock('./pages/Home', () => {
+jest.mock('./flow/Flow', () => {
   const React = require('react');
   return {
     __esModule: true,

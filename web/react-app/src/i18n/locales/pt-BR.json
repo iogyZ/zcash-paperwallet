@@ -104,5 +104,9 @@
   "a_vk": "QR da viewing key",
   "a_vk_hidden": "Viewing key, escondida na tela. Ela sai impressa no papel.",
   "a_words_hidden": "As 24 palavras, escondidas na tela. Elas saem impressas no papel.",
-  "s_print_failed": "A impressão falhou: as 24 palavras não saíram. Não use esta carteira."
+  "s_print_failed": "A impressão falhou: as 24 palavras não saíram. Não use esta carteira.",
+  "loading": "Carregando o gerador de carteiras.",
+  "load_failed": "O gerador de carteiras não carregou. Nenhuma carteira foi feita. Recarregue a página. Se acontecer de novo, atualize o navegador ou use outro.",
+  "gen_failed": "Não foi possível fazer a carteira. Nada foi gerado. Recarregue a página e tente de novo.",
+  "a_stage": "O selo da paper wallet"
 }

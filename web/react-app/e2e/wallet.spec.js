@@ -1,8 +1,20 @@
 const { test, expect } = require('@playwright/test');
 const { ORIGIN } = require('./origin');
-const { generateWallet, moveUntilWallet, waitForSheet, wordsOnSheet } = require('./helpers');
-
-const WORD_LIST = /^([a-z]+ ){23}[a-z]+$/;
+const {
+  addressOnSheet,
+  answerCheck,
+  askedPositions,
+  generateWallet,
+  heading,
+  moveUntilWallet,
+  openPage,
+  printToCheck,
+  readWordsByHand,
+  startGenerating,
+  viewingKeyOnPage,
+  waitForSheet,
+  wordsOnSheet,
+} = require('./helpers');
 
 test('generating a wallet makes no network request off the site', async ({ page }) => {
   const requests = [];
@@ -20,64 +32,85 @@ test('the wallet never reaches the browser console', async ({ page }) => {
   page.on('console', (message) => lines.push(message.text()));
 
   await generateWallet(page);
-  await page.getByLabel('Text only').check();
+  const words = await readWordsByHand(page);
+  expect(words).toHaveLength(24);
+  const address = await page.evaluate(addressOnSheet);
 
-  // Learn the secrets of this wallet, then make sure no console line has them.
-  await page.getByRole('button', { name: 'Show recovery phrase' }).click();
-  const texts = await page.locator('.wallet-card .text-content').allInnerTexts();
-  const seed = texts.find((text) => WORD_LIST.test(text.trim())).trim();
-  const ufvk = texts.find((text) => text.trim().startsWith('uview1')).trim();
-  expect(seed.split(' ')).toHaveLength(24);
+  await page.evaluate(() => window.dispatchEvent(new Event('beforeprint')));
+  await page.evaluate(() => window.dispatchEvent(new Event('afterprint')));
+  await printToCheck(page);
+  await answerCheck(page, words);
+  await page.getByRole('button', { name: 'Make another wallet' }).click();
 
-  await page.getByRole('button', { name: 'Add New Wallet' }).click();
-
-  const leaks = lines.filter((line) => line.includes(seed) || line.includes(ufvk));
-  expect(leaks).toEqual([]);
+  const phrase = words.join(' ');
+  expect(lines.filter((line) => line.includes(phrase) || line.includes(address))).toEqual([]);
   expect(lines.filter((line) => /uview1|"seed"/.test(line))).toEqual([]);
 });
 
-test('text mode shows the recovery phrase only on request or in print', async ({ page }) => {
-  await generateWallet(page);
-  await page.getByLabel('Text only').check();
+test('the opening screen makes no wallet and shows no sheet', async ({ page }) => {
+  await openPage(page);
 
-  const phraseOnPage = () =>
-    Array.from(document.querySelectorAll('.wallet-card p')).some((p) =>
-      /^([a-z]+ ){23}[a-z]+$/.test(p.textContent.trim())
-    );
-
-  expect(await page.evaluate(phraseOnPage)).toBe(false);
-  await expect(page.getByText('Hidden on screen.')).toBeVisible();
-
-  await page.getByRole('button', { name: 'Show recovery phrase' }).click();
-  expect(await page.evaluate(phraseOnPage)).toBe(true);
-  await page.getByRole('button', { name: 'Hide recovery phrase' }).click();
-  expect(await page.evaluate(phraseOnPage)).toBe(false);
-
-  // Print: the phrase must be in the DOM by the time beforeprint returns.
-  const duringPrint = await page.evaluate((check) => {
-    window.dispatchEvent(new Event('beforeprint'));
-    // eslint-disable-next-line no-eval
-    return eval(`(${check})()`);
-  }, phraseOnPage.toString());
-  expect(duringPrint).toBe(true);
-
-  await page.evaluate(() => window.dispatchEvent(new Event('afterprint')));
-  await expect.poll(() => page.evaluate(phraseOnPage)).toBe(false);
+  await expect(heading(page, 'Keep your ZEC on paper.')).toBeVisible();
+  await expect(page.locator('.sheet')).toHaveCount(0);
+  // Moving the pointer here does nothing: the wallet is made on its own step.
+  for (let lap = 0; lap < 12; lap++) {
+    await page.mouse.move(200 + ((lap * 137) % 800), 150 + ((lap * 91) % 500), { steps: 40 });
+  }
+  await expect(page.locator('.sheet')).toHaveCount(0);
+  await expect(heading(page, 'Keep your ZEC on paper.')).toBeVisible();
 });
 
-test('the sheet holds the recovery phrase only on request or in print', async ({ page }) => {
+test('the page says whether the browser is online, and offers the safe way when it is not', async ({
+  page,
+  context,
+}) => {
+  await openPage(page);
+  await expect(page.getByRole('status')).toHaveText("You're online.");
+  await expect(page.getByRole('button', { name: 'Continue online' })).toBeVisible();
+
+  const later = [];
+  page.on('request', (request) => later.push(request.url()));
+  await context.setOffline(true);
+
+  await expect(page.getByRole('status')).toHaveText('Offline.');
+  await expect(page.getByRole('button', { name: 'Start', exact: true })).toBeVisible();
+  // It learned that from the browser, not by trying the network.
+  expect(later).toEqual([]);
+});
+
+test('the pointer fills the meter, and the wallet appears when it is full', async ({ page }) => {
+  await openPage(page);
+  await startGenerating(page);
+  const meter = page.getByRole('progressbar');
+  await expect(meter).toHaveAttribute('aria-valuenow', '0');
+
+  await page.mouse.move(300, 300, { steps: 60 });
+  await page.mouse.move(700, 500, { steps: 60 });
+  const part = Number(await meter.getAttribute('aria-valuenow'));
+  expect(part).toBeGreaterThan(0);
+  expect(part).toBeLessThan(100);
+  await expect(page.locator('.sheet')).toHaveCount(0);
+
+  await moveUntilWallet(page);
+  await waitForSheet(page);
+  expect(await page.evaluate(addressOnSheet)).toMatch(/^u1[0-9a-z]{211}$/);
+});
+
+test('"Generate now" makes a wallet without moving the pointer', async ({ page }) => {
+  await openPage(page);
+  await startGenerating(page);
+  await page.getByRole('button', { name: 'Generate now' }).click();
+
+  await expect(heading(page, 'Ready to print.')).toBeVisible();
+  expect(await page.evaluate(addressOnSheet)).toMatch(/^u1[0-9a-z]{211}$/);
+});
+
+test('the sheet holds the recovery phrase for the print job only', async ({ page }) => {
   await generateWallet(page);
   await waitForSheet(page);
 
   expect(await page.evaluate(wordsOnSheet)).toEqual([]);
-
-  await page.getByRole('button', { name: 'Show recovery phrase' }).click();
-  const words = await page.evaluate(wordsOnSheet);
-  expect(words).toHaveLength(24);
-  for (const word of words) expect(word).toMatch(/^[a-z]+$/);
-
-  await page.getByRole('button', { name: 'Hide recovery phrase' }).click();
-  expect(await page.evaluate(wordsOnSheet)).toEqual([]);
+  expect(await page.evaluate(viewingKeyOnPage)).toBe(false);
 
   // Print: the words must be in the sheet by the time beforeprint returns.
   const duringPrint = await page.evaluate((source) => {
@@ -85,10 +118,29 @@ test('the sheet holds the recovery phrase only on request or in print', async ({
     // eslint-disable-next-line no-eval
     return eval(`(${source})()`);
   }, wordsOnSheet.toString());
-  expect(duringPrint).toEqual(words);
+  expect(duringPrint).toHaveLength(24);
+  for (const word of duringPrint) expect(word).toMatch(/^[a-z]+$/);
 
   await page.evaluate(() => window.dispatchEvent(new Event('afterprint')));
   await expect.poll(() => page.evaluate(wordsOnSheet)).toEqual([]);
+});
+
+test('copying by hand shows the words in a list apart, and the sheet stays hidden', async ({ page }) => {
+  await generateWallet(page);
+  await waitForSheet(page);
+  await expect(page.getByTestId('hand-copy')).toHaveCount(0);
+
+  await page.getByRole('button', { name: 'No printer? Copy by hand' }).click();
+  const list = page.getByTestId('hand-copy').locator('li');
+  await expect(list).toHaveCount(24);
+  await expect(page.getByText('No photos or screenshots.')).toBeVisible();
+  expect(await page.evaluate(wordsOnSheet)).toEqual([]);
+  expect(await page.evaluate(viewingKeyOnPage)).toBe(false);
+
+  // "Copied, hide it": the words go, and three of them are asked back.
+  await page.getByRole('button', { name: 'Copied, hide it' }).click();
+  await expect(page.getByTestId('hand-copy')).toHaveCount(0);
+  await expect(heading(page, 'Check your paper.')).toBeVisible();
 });
 
 test('a real print job fires the events the page relies on', async ({ page }) => {
@@ -105,29 +157,22 @@ test('a real print job fires the events the page relies on', async ({ page }) =>
   expect(await page.evaluate(() => window.__printEvents)).toEqual(['before', 'after']);
 });
 
-test('adding a wallet with the phrase showing hides every phrase', async ({ page }) => {
+test('a print job that never reports its end is ended by the next press', async ({ page }) => {
   await generateWallet(page);
-  await page.getByLabel('Text only').check();
-
-  const hidden = page.getByText('Hidden on screen.');
-  await page.getByRole('button', { name: 'Show recovery phrase' }).click();
-  await expect(hidden).toHaveCount(0);
-
-  // The new wallet has a phrase nobody asked to see.
-  await page.getByRole('button', { name: 'Add New Wallet' }).click();
-  await expect(hidden).toHaveCount(2);
-  await expect(page.getByRole('button', { name: 'Show recovery phrase' })).toBeVisible();
-});
-
-test('the phrase can be hidden when a print job never reports its end', async ({ page }) => {
-  await generateWallet(page);
-  await page.getByLabel('Text only').check();
+  await waitForSheet(page);
 
   await page.evaluate(() => window.dispatchEvent(new Event('beforeprint')));
-  await expect(page.getByText('Hidden on screen.')).toHaveCount(0);
+  expect(await page.evaluate(wordsOnSheet)).toHaveLength(24);
 
-  await page.getByRole('button', { name: 'Hide recovery phrase' }).click();
-  await expect(page.getByText('Hidden on screen.')).toHaveCount(1);
+  // No afterprint. The person is back at the page: the job is over.
+  await page.mouse.click(5, 300);
+  await expect.poll(() => page.evaluate(wordsOnSheet)).toEqual([]);
+  expect(await page.evaluate(viewingKeyOnPage)).toBe(false);
+
+  await page.evaluate(() => window.dispatchEvent(new Event('beforeprint')));
+  expect(await page.evaluate(wordsOnSheet)).toHaveLength(24);
+  await page.keyboard.press('Shift');
+  await expect.poll(() => page.evaluate(wordsOnSheet)).toEqual([]);
 });
 
 // With the browser's random source pinned, the pointer path is the only
@@ -145,8 +190,7 @@ test('the pointer path reaches the wallet', async ({ page }) => {
 
   const addressFor = async (shift) => {
     await generateWallet(page, shift);
-    await page.getByLabel('Text only').check();
-    return page.evaluate(() => document.body.textContent.match(/u1[0-9a-z]{60,}/)[0]);
+    return page.evaluate(addressOnSheet);
   };
 
   const first = await addressFor(0);
@@ -158,55 +202,124 @@ test('the pointer path reaches the wallet', async ({ page }) => {
 
 test('a real print job has the phrase on the page for the snapshot, and not after', async ({ page }) => {
   await generateWallet(page);
-  await page.getByLabel('Text only').check();
+  await waitForSheet(page);
 
   // Registered after the page's own beforeprint listener, so it runs after
   // it: this is the state the browser snapshots for the printed page.
   await page.evaluate(() => {
-    const phraseOnPage = () =>
-      Array.from(document.querySelectorAll('.wallet-card p')).some((p) =>
-        /^([a-z]+ ){23}[a-z]+$/.test(p.textContent.trim())
-      );
-    window.__phraseOnPage = phraseOnPage;
     window.addEventListener('beforeprint', () => {
-      window.__phraseAtSnapshot = phraseOnPage();
+      window.__wordsAtSnapshot = Array.from(document.querySelectorAll('.sheet .words .w-real'))
+        .map((node) => node.textContent)
+        .filter(Boolean);
     });
   });
 
   await page.pdf({ format: 'A4' });
 
-  expect(await page.evaluate(() => window.__phraseAtSnapshot)).toBe(true);
-  await expect.poll(() => page.evaluate(() => window.__phraseOnPage())).toBe(false);
+  expect(await page.evaluate(() => window.__wordsAtSnapshot)).toHaveLength(24);
+  await expect.poll(() => page.evaluate(wordsOnSheet)).toEqual([]);
 });
 
-test('the Print button shows nothing where printing does nothing', async ({ page }) => {
+test('the Print button leaves nothing on screen where printing does nothing', async ({ page }) => {
   await generateWallet(page);
-  await page.getByLabel('Text only').check();
+  await waitForSheet(page);
 
   // An in-app browser: window.print exists and does nothing.
-  await page.evaluate(() => { window.print = () => {}; });
-  await page.getByRole('button', { name: 'Print' }).click();
+  await printToCheck(page);
 
-  await expect(page.getByText('Hidden on screen.')).toHaveCount(1);
-  await expect(page.getByRole('button', { name: 'Show recovery phrase' })).toBeVisible();
+  expect(await page.evaluate(wordsOnSheet)).toEqual([]);
+  expect(await page.evaluate(viewingKeyOnPage)).toBe(false);
+});
+
+test('the Print button has the words and the viewing key in the sheet when the dialog opens', async ({ page }) => {
+  await generateWallet(page);
+  await waitForSheet(page);
+  await page.evaluate(() => {
+    window.print = () => {
+      window.__atPrint = {
+        words: document.querySelectorAll('.sheet .words .w-real').length,
+        key: document.querySelectorAll('.sheet .vk-qr svg:not(.vk-mask)').length,
+      };
+    };
+  });
+
+  await page.getByRole('button', { name: 'Print', exact: true }).click();
+
+  expect(await page.evaluate(() => window.__atPrint)).toEqual({ words: 24, key: 1 });
+});
+
+test('checking the paper: a wrong word stays, the right words lead to the seal', async ({ page }) => {
+  await generateWallet(page);
+  const words = await readWordsByHand(page);
+  await printToCheck(page);
+
+  const positions = await askedPositions(page);
+  expect(new Set(positions).size).toBe(3);
+  await expect(page.getByText(`Type words ${positions[0]}, ${positions[1]} and ${positions[2]}.`)).toBeVisible();
+
+  await answerCheck(page, words.map(() => 'zebra'));
+  await expect(page.getByText("A word doesn't match. Look again.")).toBeVisible();
+  await expect(heading(page, 'Check your paper.')).toBeVisible();
+  await expect(page.locator('#v1')).toHaveValue('');
+  await expect(page.locator('#v1')).toBeFocused();
+
+  await answerCheck(page, words);
+  await expect(heading(page, 'Fold and seal.')).toBeVisible();
+  await expect(page.getByText('Only the address and QR show outside.')).toBeVisible();
+});
+
+test('"Make another wallet" starts from zero and leaves nothing of the first', async ({ page }) => {
+  await generateWallet(page);
+  const firstWords = await readWordsByHand(page);
+  const firstAddress = await page.evaluate(addressOnSheet);
+  await printToCheck(page);
+  await answerCheck(page, firstWords);
+  await expect(heading(page, 'Fold and seal.')).toBeVisible();
+
+  await page.getByRole('button', { name: 'Make another wallet' }).click();
+
+  await expect(heading(page, 'Mix the molecules.')).toBeVisible();
+  await expect(page.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '0');
+  await expect(page.locator('.sheet')).toHaveCount(0);
+  expect(await page.evaluate(() => document.body.textContent)).not.toContain(firstAddress);
+
+  await moveUntilWallet(page, 37);
+  const secondAddress = await page.evaluate(addressOnSheet);
+  const secondWords = await readWordsByHand(page);
+  expect(secondAddress).toMatch(/^u1[0-9a-z]{211}$/);
+  expect(secondAddress).not.toBe(firstAddress);
+  expect(secondWords.join(' ')).not.toBe(firstWords.join(' '));
+});
+
+test('"Start over" drops the wallet that was on the page', async ({ page }) => {
+  await generateWallet(page);
+  const address = await page.evaluate(addressOnSheet);
+
+  await page.getByRole('button', { name: 'Start over' }).click();
+
+  await expect(heading(page, 'Mix the molecules.')).toBeVisible();
+  await expect(page.locator('.sheet')).toHaveCount(0);
+  expect(await page.evaluate(() => document.body.textContent)).not.toContain(address);
 });
 
 // Someone careful goes offline before generating. The sheet is drawn from
 // what the page already holds: no image, no font and no code is fetched.
 test('a wallet made after going offline gets its whole sheet', async ({ page, context }) => {
-  await page.goto('/');
+  await openPage(page);
   await page.waitForLoadState('networkidle');
   const later = [];
   page.on('request', (request) => later.push(request.url()));
 
   await context.setOffline(true);
-
+  await expect(page.getByRole('button', { name: 'Start', exact: true })).toBeVisible();
+  await startGenerating(page);
+  await expect(page.getByText('Offline. Good to go.')).toBeVisible();
   await moveUntilWallet(page);
   await waitForSheet(page);
 
   await expect(page.locator('.sheet .rosette path')).toHaveCount(6);
   await expect(page.getByRole('img', { name: 'QR code of the address' })).toBeVisible();
-  await page.getByRole('button', { name: 'Show recovery phrase' }).click();
+  await page.evaluate(() => window.dispatchEvent(new Event('beforeprint')));
   expect(await page.evaluate(wordsOnSheet)).toHaveLength(24);
   // The words are set in the site's own typeface, not in a fallback.
   const family = await page.locator('.sheet .words .w-real').first().evaluate(async (node) => {
@@ -214,35 +327,106 @@ test('a wallet made after going offline gets its whole sheet', async ({ page, co
     return document.fonts.check(getComputedStyle(node).font) && getComputedStyle(node).fontFamily;
   });
   expect(family).toMatch(/^"?Sora"?/);
+  await page.evaluate(() => window.dispatchEvent(new Event('afterprint')));
   expect(later).toEqual([]);
 });
 
-// Rule of the site: nothing is requested once the page is open. The trail
-// dot used to be fetched on the first pointer move.
-test('making a wallet asks the network for nothing once the page is open', async ({ page }) => {
-  await page.goto('/');
+// Rule of the site: nothing is requested once the page is open.
+test('the whole way, twice, asks the network for nothing once the page is open', async ({ page }) => {
+  await openPage(page);
   await page.waitForLoadState('networkidle');
   const requests = [];
   page.on('request', (request) => requests.push(request.url()));
 
+  await startGenerating(page);
   await moveUntilWallet(page);
   await waitForSheet(page);
-  await page.getByRole('button', { name: 'Add New Wallet' }).click();
-  await page.getByLabel('Text only').check();
-  await expect(page.locator('.wallet-card')).toHaveCount(2);
+  await page.getByRole('button', { name: 'B&W' }).click();
+  const words = await readWordsByHand(page);
+  await page.evaluate(() => window.dispatchEvent(new Event('beforeprint')));
+  await page.evaluate(() => window.dispatchEvent(new Event('afterprint')));
+  await printToCheck(page);
+  await answerCheck(page, words);
+  await expect(heading(page, 'Fold and seal.')).toBeVisible();
+  await page.getByRole('combobox', { name: 'Language' }).selectOption('pt-BR');
+  await expect(heading(page, 'Dobre e lacre.')).toBeVisible();
+  await page.getByRole('combobox', { name: 'Idioma' }).selectOption('en');
+  await page.getByRole('button', { name: 'Make another wallet' }).click();
+  await page.getByRole('button', { name: 'Generate now' }).click();
+  await expect(heading(page, 'Ready to print.')).toBeVisible();
 
   expect(requests).toEqual([]);
 });
 
-test('the pointer trail is drawn without the network', async ({ page, context }) => {
-  await page.goto('/');
-  await page.waitForLoadState('networkidle');
-  await context.setOffline(true);
+test('black and white ink leaves no colour on the sheet', async ({ page }) => {
+  await generateWallet(page);
+  await waitForSheet(page);
+  const colours = () => {
+    const sheet = document.querySelector('.sheet');
+    return {
+      mark: getComputedStyle(sheet.querySelector('.zcash-mark path')).fill,
+      line: getComputedStyle(sheet.querySelector('.rosette path')).stroke,
+      number: getComputedStyle(sheet.querySelector('.words .i')).color,
+    };
+  };
 
-  await page.mouse.move(300, 300, { steps: 10 });
-  const dot = page.locator('.trail-dot').first();
-  await expect(dot).toBeAttached();
-  expect(await dot.evaluate((node) => getComputedStyle(node).backgroundImage)).toMatch(/^url\("data:image\/png/);
+  expect(await page.evaluate(colours)).toEqual({
+    mark: 'rgb(244, 183, 40)',
+    line: 'rgb(138, 97, 0)',
+    number: 'rgb(138, 97, 0)',
+  });
+
+  await page.getByRole('button', { name: 'B&W' }).click();
+  expect(await page.evaluate(colours)).toEqual({ mark: 'rgb(0, 0, 0)', line: 'rgb(0, 0, 0)', number: 'rgb(0, 0, 0)' });
+  await expect(page.getByRole('button', { name: 'B&W' })).toHaveAttribute('aria-pressed', 'true');
+});
+
+test('the language changes page and sheet together, without making a new wallet', async ({ page }) => {
+  await generateWallet(page);
+  await waitForSheet(page);
+  const address = await page.evaluate(addressOnSheet);
+
+  await page.getByRole('combobox', { name: 'Language' }).selectOption('pt-BR');
+
+  await expect(heading(page, 'Pronta para imprimir.')).toBeVisible();
+  await expect(page.locator('.sheet .pb .p-title')).toHaveText('Frase de recuperação');
+  await expect(page.locator('html')).toHaveAttribute('lang', 'pt-BR');
+  expect(await page.evaluate(addressOnSheet)).toBe(address);
+});
+
+test('each step change moves the focus to the title of the new step', async ({ page }) => {
+  await openPage(page);
+  await page.getByRole('button', { name: 'Continue online' }).focus();
+  await page.keyboard.press('Enter');
+  await expect(heading(page, 'Mix the molecules.')).toBeFocused();
+
+  await page.keyboard.press('Tab');
+  await expect(page.getByRole('button', { name: 'Generate now' })).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(heading(page, 'Ready to print.')).toBeFocused();
+});
+
+test('an old link to /about lands on the page', async ({ page }) => {
+  await page.goto('/about');
+  await expect(heading(page, 'Keep your ZEC on paper.')).toBeVisible();
+  expect(new URL(page.url()).pathname).toBe('/');
+  await expect(page.getByText('About This Website')).toHaveCount(0);
+});
+
+test('with reduced motion the fold is shown folded and still', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await generateWallet(page);
+  const words = await readWordsByHand(page);
+  await printToCheck(page);
+  await answerCheck(page, words);
+  await expect(heading(page, 'Fold and seal.')).toBeVisible();
+
+  const fold = await page.evaluate(() => {
+    const part = document.querySelector('.foldanim .f-bc');
+    const style = getComputedStyle(part);
+    return { animation: style.animationName, turned: style.transform !== 'none' };
+  });
+  expect(fold).toEqual({ animation: 'none', turned: true });
 });
 
 // The page used to stay on "Loading..." for good when the generator failed.
@@ -251,6 +435,54 @@ test('a generator that does not load is reported, not waited for', async ({ page
   await page.goto('/');
 
   await expect(page.getByRole('alert')).toContainText('The wallet generator did not load');
-  await expect(page.getByText('Loading...')).toHaveCount(0);
-  await expect(page.getByText('Move your mouse to gather entropy')).toHaveCount(0);
+  await expect(page.getByRole('status')).toHaveCount(0);
+  await expect(page.getByRole('button')).toHaveCount(0);
+});
+
+test('on a phone the whole way works by touch, with nothing wider than the screen', async ({ browser }) => {
+  const context = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    hasTouch: true,
+    isMobile: true,
+  });
+  const page = await context.newPage();
+  const sideways = () => document.documentElement.scrollWidth - window.innerWidth;
+
+  await openPage(page);
+  expect(await page.evaluate(sideways)).toBeLessThanOrEqual(1);
+  await page.getByRole('button', { name: 'Continue online' }).tap();
+  await expect(heading(page, 'Mix the molecules.')).toBeVisible();
+  await expect(page.getByText('Drag over the ZKP molecules to mix.')).toBeVisible();
+  expect(await page.evaluate(sideways)).toBeLessThanOrEqual(1);
+
+  await page.getByRole('button', { name: 'Generate now' }).tap();
+  await expect(heading(page, 'Ready to print.')).toBeVisible();
+  expect(await page.evaluate(sideways)).toBeLessThanOrEqual(1);
+
+  // The sheet is readable panels here, not a miniature.
+  const sheet = await page.evaluate(() => {
+    const box = (selector) => document.querySelector(selector).getBoundingClientRect();
+    return {
+      width: box('.sheet').width,
+      wordSize: parseFloat(getComputedStyle(document.querySelector('.sheet .words .i')).fontSize),
+      titleSize: parseFloat(getComputedStyle(document.querySelector('.sheet .p-title')).fontSize),
+      qr: box('.sheet .pa .qr svg').width,
+      columns: getComputedStyle(document.querySelector('.sheet .words')).gridTemplateColumns.split(' ').length,
+      scaled: getComputedStyle(document.querySelector('.sheet')).transform,
+    };
+  });
+  expect(sheet.width).toBeLessThanOrEqual(390);
+  expect(sheet.width).toBeGreaterThan(300);
+  expect(sheet.titleSize).toBeGreaterThan(20);
+  expect(sheet.qr).toBeGreaterThan(180);
+  expect(sheet.columns).toBe(2);
+  expect(sheet.scaled).toBe('none');
+
+  const words = await readWordsByHand(page);
+  await printToCheck(page);
+  expect(await page.evaluate(sideways)).toBeLessThanOrEqual(1);
+  await answerCheck(page, words);
+  await expect(heading(page, 'Fold and seal.')).toBeVisible();
+  expect(await page.evaluate(sideways)).toBeLessThanOrEqual(1);
+  await context.close();
 });

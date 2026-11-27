@@ -17,5 +17,6 @@ test('the tests open the site they serve, on the port they were given', async ({
   const response = await page.goto('/');
   expect(response.url().startsWith(ORIGIN)).toBe(true);
   // Another site answering on the port would have another title.
-  await expect(page).toHaveTitle('Zcash Paper Wallet');
+  await expect(page).toHaveTitle(/Paper Wallet/);
+  await expect(page.getByRole('heading', { level: 1, name: 'Keep your ZEC on paper.' })).toBeVisible();
 });

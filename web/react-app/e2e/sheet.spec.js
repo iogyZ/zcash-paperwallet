@@ -138,18 +138,6 @@ test('one wallet prints as one A4 page', async ({ page }) => {
   expect(pdfPageSizes(pdf)).toEqual([A4]);
 });
 
-test('two wallets print as two A4 pages, one sheet each', async ({ page }) => {
-  await generateWallet(page);
-  await waitForSheet(page);
-  await page.getByRole('button', { name: 'Add New Wallet' }).click();
-  await expect(page.locator('.sheet')).toHaveCount(2);
-
-  const pdf = await page.pdf({ preferCSSPageSize: true, printBackground: true });
-
-  expect(pdfPageCount(pdf)).toBe(2);
-  expect(pdfPageSizes(pdf)).toEqual([A4, A4]);
-});
-
 test('the printed sheet carries the words, and the page has none of them afterwards', async ({ page }) => {
   await generateWallet(page);
   await waitForSheet(page);
@@ -179,11 +167,11 @@ test('the viewing key QR is in the page for the print job only', async ({ page }
   expect(await page.evaluate(viewingKeyOnPage)).toBe(false);
   await expect(page.getByRole('img', { name: /Viewing key, hidden on screen/ })).toBeVisible();
 
-  // Asking to see the phrase is not asking to see the viewing key.
-  await page.getByRole('button', { name: 'Show recovery phrase' }).click();
-  expect(await page.evaluate(wordsOnSheet)).toHaveLength(24);
+  // Asking to copy the phrase by hand is not asking to see the viewing key.
+  await page.getByRole('button', { name: 'No printer? Copy by hand' }).click();
+  await expect(page.getByTestId('hand-copy').locator('li')).toHaveCount(24);
   expect(await page.evaluate(viewingKeyOnPage)).toBe(false);
-  await page.getByRole('button', { name: 'Hide recovery phrase' }).click();
+  await page.getByRole('button', { name: 'Hide the phrase' }).click();
 
   const duringPrint = await page.evaluate((source) => {
     window.dispatchEvent(new Event('beforeprint'));
@@ -258,22 +246,6 @@ for (const [language, path, phrase] of [
   });
 }
 
-test('the sheet shows the same address and birthday as the text card', async ({ page }) => {
-  await generateWallet(page);
-  await waitForSheet(page);
-  const onSheet = {
-    address: (await page.locator('.sheet .addr span').allTextContents()).join(''),
-    birthday: (await page.getByTestId('sheet-birthday').textContent()).replace(/ /g, ''),
-  };
-
-  await page.getByLabel('Text only').check();
-  const text = await page.locator('.wallet-card').textContent();
-
-  expect(text).toContain(onSheet.address);
-  expect(text).toContain(`Wallet birthday: ${onSheet.birthday}.`);
-  expect(Number(onSheet.birthday)).toBeGreaterThan(3000000);
-});
-
 test("the site's security policy blocks nothing the sheet needs", async ({ page }) => {
   await page.addInitScript(() => {
     window.__blocked = [];
@@ -321,23 +293,40 @@ test('the official Zcash mark sits in the middle of the seal', async ({ page }) 
   expect(offset.ratio).toBeCloseTo(14.4 / 62, 2);
 });
 
-test('on a phone the whole sheet fits the width of the screen', async ({ page }) => {
-  // The wallet is made at desktop size (the pointer path of the helper needs
-  // the room), then the window narrows to a phone and the sheet follows.
+test('on a wide screen the sheet is a miniature that keeps the shape of the paper', async ({ page }) => {
   await generateWallet(page);
   await waitForSheet(page);
-  await page.setViewportSize({ width: 390, height: 844 });
-  await page.waitForFunction(
-    () => Number(document.querySelector('.sheet-frame').style.getPropertyValue('--sheet-scale')) < 0.6
-  );
 
   const fit = await page.evaluate(() => {
     const frame = document.querySelector('.sheet-frame').getBoundingClientRect();
     const sheet = document.querySelector('.sheet').getBoundingClientRect();
-    return { frameLeft: frame.left, frameRight: frame.right, sheetWidth: sheet.width, frameWidth: frame.width, ratio: frame.height / frame.width };
+    const bench = document.querySelector('.bench').getBoundingClientRect();
+    return {
+      inBench: frame.left >= bench.left - 1 && frame.right <= bench.right + 1,
+      sameWidth: Math.abs(sheet.width - frame.width) < 1,
+      ratio: frame.height / frame.width,
+    };
   });
-  expect(fit.frameLeft).toBeGreaterThanOrEqual(0);
-  expect(fit.frameRight).toBeLessThanOrEqual(390);
-  expect(Math.abs(fit.sheetWidth - fit.frameWidth)).toBeLessThan(1);
+  expect(fit.inBench).toBe(true);
+  expect(fit.sameWidth).toBe(true);
   expect(fit.ratio).toBeCloseTo(297 / 210, 2);
+});
+
+test('the page around the sheet does not go to the printer', async ({ page }) => {
+  await generateWallet(page);
+  await waitForSheet(page);
+  await page.emulateMedia({ media: 'print' });
+
+  for (const selector of ['.nav', '.desk', 'footer', '.band']) {
+    await expect(page.locator(selector).first()).toBeHidden();
+  }
+  await expect(page.locator('.sheet')).toBeVisible();
+  // No shadow and no rounded frame on paper.
+  const frame = await page.locator('.sheet-frame').evaluate((node) => {
+    const style = getComputedStyle(node);
+    const box = node.getBoundingClientRect();
+    return { shadow: style.boxShadow, left: Math.round(box.left), top: Math.round(box.top) };
+  });
+  expect(frame).toEqual({ shadow: 'none', left: 0, top: 0 });
+  await page.emulateMedia({ media: 'screen' });
 });
