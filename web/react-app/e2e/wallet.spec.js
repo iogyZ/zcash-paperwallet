@@ -168,7 +168,10 @@ test('a print job that never reports its end is ended by the next press', async 
 
   await page.evaluate(() => window.dispatchEvent(new Event('beforeprint')));
   expect(await page.evaluate(wordsOnSheet)).toHaveLength(24);
+  // A modifier alone is not a press: Ctrl+P itself starts with one.
   await page.keyboard.press('Shift');
+  expect(await page.evaluate(wordsOnSheet)).toHaveLength(24);
+  await page.keyboard.press('Escape');
   await expect.poll(() => page.evaluate(wordsOnSheet)).toEqual([]);
 });
 
