@@ -22,6 +22,13 @@ test('a position drawn twice is drawn again, not asked twice', () => {
   expect(pickPositions(3, 24, () => draws[call++])).toEqual([2, 5, 23]);
 });
 
+test('a random source stuck on one value still gets three positions, and no endless loop', () => {
+  let draws = 0;
+  const positions = pickPositions(3, 24, () => { draws++; return 7; });
+  expect(positions).toEqual([0, 1, 7]);
+  expect(draws).toBeLessThanOrEqual(64);
+});
+
 test('over many draws every one of the 24 words gets asked', () => {
   const seen = new Set();
   for (let run = 0; run < 400; run++) pickPositions().forEach((position) => seen.add(position));

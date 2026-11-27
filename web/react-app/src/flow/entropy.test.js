@@ -95,5 +95,5 @@ test('without a secure random source nothing is returned: no wallet from nothing
 test('the collection knows nothing of the wallet and stores nothing', () => {
   const source = fs.readFileSync(path.join(__dirname, 'entropy.js'), 'utf8');
   expect(source).not.toMatch(/localStorage|sessionStorage|indexedDB|document\.cookie|fetch\(|console\./);
-  expect(source).not.toMatch(/\.seed|\.ufvk|generate_wallet/);
+  expect(source).not.toMatch(/\.seed|\.ufvk|generate_wallet/);
 });

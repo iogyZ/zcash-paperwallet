@@ -20,9 +20,14 @@ export function secureIndex(limit, source = typeof crypto === "undefined" ? unde
 }
 
 // `count` different positions out of `total`, in reading order. 0 based.
+//
+// A random source stuck on one value would never give three different
+// positions. After enough draws the rest are taken in order, so the page
+// asks for three words instead of freezing.
 export function pickPositions(count = 3, total = 24, index = secureIndex) {
   const picked = new Set();
-  while (picked.size < count) picked.add(index(total));
+  for (let draws = 0; picked.size < count && draws < 64; draws++) picked.add(index(total));
+  for (let position = 0; picked.size < count && position < total; position++) picked.add(position);
   return [...picked].sort((a, b) => a - b);
 }
 
