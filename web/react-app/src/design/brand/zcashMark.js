@@ -12,6 +12,3 @@ export const ZCASH_MARK_PATH =
 
 // The Z is a hole in the disc: the path only reads right with this rule.
 export const ZCASH_MARK_FILL_RULE = "evenodd";
-
-// The official yellow. On a black and white print the mark is black.
-export const ZCASH_YELLOW = "#F4B728";

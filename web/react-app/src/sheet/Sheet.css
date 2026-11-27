@@ -541,9 +541,6 @@
     box-shadow: none;
     break-inside: avoid;
   }
-  .sheet-frame + .sheet-frame {
-    break-before: page;
-  }
   .sheet-frame .sheet {
     position: static;
     transform: none;

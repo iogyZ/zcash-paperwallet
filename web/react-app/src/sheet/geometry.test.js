@@ -45,8 +45,6 @@ test('the rosette fits its box and has 24 lobes and 24 dots', () => {
   let lobes = 0;
   for (let i = 1; i < radii.length; i++) if (radii[i - 1] < 29.7 && radii[i] >= 29.7) lobes++;
   expect(lobes).toBe(24);
-  // Exactly one path is the core, under the Zcash mark.
-  expect(paths.filter((p) => p.core)).toHaveLength(1);
 });
 
 test('the rosette is computed once', () => {

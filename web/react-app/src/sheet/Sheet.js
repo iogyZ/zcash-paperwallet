@@ -34,7 +34,7 @@ function Rosette() {
   return (
     <svg className="rosette" viewBox={viewBox} aria-hidden="true">
       {paths.map((path, index) => (
-        <path key={index} d={path.d} strokeWidth={path.width} className={path.core ? "core" : undefined} />
+        <path key={index} d={path.d} strokeWidth={path.width} />
       ))}
       {dots.map((dot, index) => (
         <circle key={index} cx={dot.cx} cy={dot.cy} r={dot.r} />

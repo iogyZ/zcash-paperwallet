@@ -1,7 +1,7 @@
 import crypto from 'crypto';
 import fs from 'fs';
 import path from 'path';
-import { ZCASH_MARK_FILL_RULE, ZCASH_MARK_PATH, ZCASH_MARK_VIEWBOX, ZCASH_YELLOW } from './zcashMark';
+import { ZCASH_MARK_FILL_RULE, ZCASH_MARK_PATH, ZCASH_MARK_VIEWBOX } from './zcashMark';
 
 const read = (...parts) => fs.readFileSync(path.join(__dirname, ...parts));
 const sha256 = (buffer) => crypto.createHash('sha256').update(buffer).digest('hex');
@@ -16,7 +16,6 @@ const OFFICIAL = {
 // The site's own logo ("the fold"), as approved.
 const OWN = {
   'paper-wallet-symbol.svg': 'db669597a05e9bc4fd1daa61aadde93b2a26b3f21ea6e53f5a33b3232311fbea',
-  'paper-wallet-symbol-mono.svg': '158048317091246bb1510295293a1059a78d57f4aa0b8e370e5867bf9736b945',
   'paper-wallet-lockup.svg': '02cdf23c7fe494307cab593ea5e6ceb693004d3e20ef2d5796e7c00c4eef3d03',
 };
 
@@ -43,9 +42,15 @@ test('the view box frames the disc exactly', () => {
   expect(ZCASH_MARK_PATH.startsWith('m270,540c0-148.9,121.1-270,270-270s270,121.1,270,270')).toBe(true);
 });
 
-test('the yellow is the one in the official file', () => {
+// On a black and white print the mark is black.
+test('the sheet colours the mark with the yellow of the official file', () => {
   const svg = read('zcash-official', 'Brandmark-Yellow.svg').toString('utf8');
-  expect(svg.toUpperCase()).toContain(`FILL: ${ZCASH_YELLOW}`);
+  const official = /fill:\s*(#[0-9a-f]{6})/i.exec(svg)[1].toUpperCase();
+  const css = read('..', '..', 'sheet', 'Sheet.css').toString('utf8');
+  const rule = /\.sheet \.seal \.zcash-mark \{[^}]*\}/.exec(css)[0];
+  expect(official).toBe('#F4B728');
+  expect(rule.toUpperCase()).toContain(`COLOR: ${official};`);
+  expect(css).toMatch(/\.sheet\.mono-ink \.seal \.zcash-mark \{\s*color: #000;/);
 });
 
 test("the site's own logo files are the approved ones", () => {

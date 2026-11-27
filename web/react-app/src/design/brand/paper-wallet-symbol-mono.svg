@@ -1,8 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" color="#1A1A1A">
-<!-- zecpaperwallet.com · direcao A (A dobra) · uma cor; muda com color/currentColor -->
-<mask id="mA-m1" maskUnits="userSpaceOnUse" x="0" y="0" width="64" height="64"><rect width="64" height="64" fill="#fff"/><path d="M10.77 20.99 L50.61 20.99 L44.84 11.55 L5 11.55 Z" fill="#000" stroke="#000" stroke-width="2.2" stroke-linejoin="round"/></mask>
-<mask id="mA-m2" maskUnits="userSpaceOnUse" x="0" y="0" width="64" height="64"><rect width="64" height="64" fill="#fff"/><path d="M10.77 20.99 L50.61 20.99 L44.84 11.55 L5 11.55 Z" fill="#000" stroke="#000" stroke-width="2.2" stroke-linejoin="round"/><path d="M50.61 20.99 L19.16 52.45 L13.39 43.01 L44.84 11.55 Z" fill="#000" stroke="#000" stroke-width="2.2" stroke-linejoin="round"/></mask>
-<path d="M19.16 52.45 L59 52.45 L53.23 43.01 L13.39 43.01 Z" fill="currentColor" mask="url(#mA-m2)"/>
-<g mask="url(#mA-m1)"><clipPath id="mA-c"><path d="M50.61 20.99 L19.16 52.45 L13.39 43.01 L44.84 11.55 Z"/></clipPath><path d="M50.61 20.99 L19.16 52.45 L13.39 43.01 L44.84 11.55 Z" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/><path d="M49.65 19.42 L18.19 50.87 M48.69 17.84 L17.23 49.3 M47.73 16.27 L16.27 47.73 M46.77 14.7 L15.31 46.16 M45.81 13.13 L14.35 44.58" stroke="currentColor" stroke-width="1.0" clip-path="url(#mA-c)"/></g>
-<path d="M10.77 20.99 L50.61 20.99 L44.84 11.55 L5 11.55 Z" fill="currentColor"/>
-</svg>

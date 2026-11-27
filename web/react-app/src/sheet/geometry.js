@@ -26,8 +26,7 @@ const family = (count, fn) =>
 let rosetteCache = null;
 
 // The seal: a rosette of 24 lobes, three rings and a ring of 24 dots, in a
-// 62 by 62 box centred on the origin. `core` marks what sits under the
-// Zcash mark, for the screen version that opens a window there.
+// 62 by 62 box centred on the origin.
 export function rosette() {
   if (rosetteCache) return rosetteCache;
   const paths = [
@@ -42,7 +41,7 @@ export function rosette() {
     { d: polarPath(() => 20.2), width: 0.75 },
     { d: family(8, (phase) => (a) => 16.1 + 2.7 * Math.sin(-12 * a + phase)), width: 0.3 },
     { d: polarPath(() => 12.4), width: 0.75 },
-    { d: polarPath(() => 10.3), width: 1.5, core: true },
+    { d: polarPath(() => 10.3), width: 1.5 },
   ];
   const dots = Array.from({ length: 24 }, (_, i) => {
     const angle = (TAU * i) / 24 - Math.PI / 2;
