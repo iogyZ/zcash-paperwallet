@@ -176,12 +176,25 @@ describe('generating', () => {
     }
   });
 
-  test('"Generate now" takes 512 bytes from the secure random source instead', async () => {
-    const wasm = await toPrint();
-    expect(wasm.generate_wallet_with_salt).toHaveBeenCalledTimes(1);
+  test('"Generate now" hands over 512 bytes of the secure random source, then wipes its copy', async () => {
+    const pattern = (i) => (i * 7 + 3) % 256;
+    const source = jest.spyOn(global.crypto, 'getRandomValues').mockImplementation((box) => {
+      for (let i = 0; i < box.length; i++) box[i] = pattern(i);
+      return box;
+    });
+    // What the generator is given, copied at the moment of the call.
+    const seen = [];
+    const wasm = { generate_wallet_with_salt: jest.fn((bytes) => { seen.push(Array.from(bytes)); return WALLET; }) };
+    try {
+      await toPrint(wasm);
+    } finally {
+      source.mockRestore();
+    }
+
+    expect(seen).toEqual([Array.from({ length: 512 }, (_, i) => pattern(i))]);
     const [bytes] = wasm.generate_wallet_with_salt.mock.calls[0];
     expect(bytes).toBeInstanceOf(Uint8Array);
-    expect(bytes).toHaveLength(512);
+    expect(Array.from(bytes)).toEqual(Array(512).fill(0));
   });
 
   test('pointer movement before the generate step makes nothing', async () => {
@@ -504,7 +517,14 @@ describe('sealing, and the next wallet', () => {
 
   test('"Make another wallet" starts from zero and leaves nothing of the first', async () => {
     const second = { ...WALLET, address: 'u1' + 'y'.repeat(211), seed: WORDS.map(() => 'zoo').slice(0, 23).concat('wrong').join(' ') };
-    const wasm = { generate_wallet_with_salt: jest.fn().mockReturnValueOnce(WALLET).mockReturnValueOnce(second) };
+    // What the generator is given, copied at the moment of each call.
+    const seen = [];
+    const wasm = {
+      generate_wallet_with_salt: jest.fn((bytes) => {
+        seen.push(Array.from(bytes));
+        return seen.length === 1 ? WALLET : second;
+      }),
+    };
     await toCheck(wasm);
     await typeAsked();
 
@@ -520,8 +540,9 @@ describe('sealing, and the next wallet', () => {
     await screen.findByRole('heading', { name: 'Ready to print.' });
     expect(wasm.generate_wallet_with_salt).toHaveBeenCalledTimes(2);
     // New randomness for the new wallet, not the bytes of the first.
-    const [first, again] = wasm.generate_wallet_with_salt.mock.calls.map(([bytes]) => bytes);
-    expect(again).not.toBe(first);
+    expect(seen).toHaveLength(2);
+    expect(seen[1]).not.toEqual(seen[0]);
+    for (const bytes of seen) expect(new Set(bytes).size).toBeGreaterThan(32);
     expect(screen.getByTestId('sheet-address').textContent).toBe(second.address);
     expect(pageText()).not.toContain(WALLET.address);
   });
