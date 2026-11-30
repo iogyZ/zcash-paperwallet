@@ -90,21 +90,22 @@ test('the texts send people to paper, never to a file', () => {
   }
 });
 
-// The generate step shows a seal that stands still. An instruction must
-// not send the person looking for something the page does not draw.
 // The printed sheet says where to restore. A wallet that stopped supporting
 // Zcash must not be on the paper: YWallet did at the Ironwood upgrade (its
 // README says so) and sends Zcash users to Zkool.
 test('the sheet names only wallets that still support Zcash', () => {
   for (const { code } of LANGUAGES) {
     const locale = readLocale(code);
-    expect([code, locale.s_c2t]).toEqual([code, expect.stringMatching(/Zodl, Zingo \S+ Zkool\.$/)]);
+    // The whole list: one preposition, then these three names and no other.
+    expect([code, locale.s_c2t]).toEqual([code, expect.stringMatching(/ height (in|na) Zodl, Zingo (or|ou) Zkool\.$/)]);
     for (const [key, text] of Object.entries(locale)) {
       expect([code, key, /ywallet/i.test(text)]).toEqual([code, key, false]);
     }
   }
 });
 
+// The generate step shows a seal that stands still. An instruction must
+// not send the person looking for something the page does not draw.
 test('the generate step asks for nothing the page does not show', () => {
   for (const { code } of LANGUAGES) {
     const texts = readLocale(code);
