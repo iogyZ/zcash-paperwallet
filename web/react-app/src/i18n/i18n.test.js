@@ -21,7 +21,7 @@ const holes = (text) => (text.match(/\{\d\}/g) || []).sort().join('');
 // Names that stay as they are in every language.
 const KEEP = [
   'Paper Wallet', 'Zcash', 'ZEC', 'QR', 'BIP-39', 'PDF',
-  'Zodl', 'Zingo', 'YWallet', 'Zkool', 'Unified address', 'birthday height',
+  'Zodl', 'Zingo', 'Zkool', 'Unified address', 'birthday height',
 ];
 
 test('only languages a native speaker has read are listed', () => {
@@ -92,6 +92,19 @@ test('the texts send people to paper, never to a file', () => {
 
 // The generate step shows a seal that stands still. An instruction must
 // not send the person looking for something the page does not draw.
+// The printed sheet says where to restore. A wallet that stopped supporting
+// Zcash must not be on the paper: YWallet did at the Ironwood upgrade (its
+// README says so) and sends Zcash users to Zkool.
+test('the sheet names only wallets that still support Zcash', () => {
+  for (const { code } of LANGUAGES) {
+    const locale = readLocale(code);
+    expect([code, locale.s_c2t]).toEqual([code, expect.stringMatching(/Zodl, Zingo \S+ Zkool\.$/)]);
+    for (const [key, text] of Object.entries(locale)) {
+      expect([code, key, /ywallet/i.test(text)]).toEqual([code, key, false]);
+    }
+  }
+});
+
 test('the generate step asks for nothing the page does not show', () => {
   for (const { code } of LANGUAGES) {
     const texts = readLocale(code);

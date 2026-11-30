@@ -72,7 +72,7 @@
   "s_bday_t": "The wallet syncs from this block.",
   "s_bip": "24 BIP-39 words, in English, no passphrase.",
   "s_c2": "Spend",
-  "s_c2t": "Restore the words and the birthday height in Zodl, Zingo, YWallet or Zkool.",
+  "s_c2t": "Restore the words and the birthday height in Zodl, Zingo or Zkool.",
   "s_c3": "Store",
   "s_c3t": "Print two and keep them apart, away from damp and heat.",
   "s_h1": "1 · Address facing you: fold the middle back.",
